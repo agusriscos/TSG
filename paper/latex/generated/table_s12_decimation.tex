@@ -1,6 +1,6 @@
 \begin{table}[pos=htbp]
 \centering
-\caption{Pure decimation to length $N/2=750$ against the published decimation-plus-linear-interpolation column (Table~S6). Both arms train on clean series of length $N=1500$ and score the perturbed series out of distribution. Panel~B isolates spectral and topological/directional blocks of STN and OPN, with and without dividing every transition weight by the total weight sum.}
+\caption{Pure decimation to length $N/2=750$ compared with decimation followed by linear interpolation back to length $N$ (Table~S6). Both arms train on clean series of length $N=1500$ and score the perturbed series out of distribution. Panel~B isolates spectral and topological/directional blocks of STN and OPN, with and without dividing every transition weight by the total weight sum.}
 \label{tab:S12}
 \vspace{0.3em}
 {\scriptsize
@@ -47,5 +47,5 @@ OPN & Sum-normalized & Topo./dir. & RF & 0.133 & $-$0.414 \\
 \end{tabular*}
 }
 \par\smallskip
-{\raggedright\footnotesize The interpolated column is read from the published invariance table and is not recomputed. Sum-normalization changes spectral drift and leaves the topological/directional block unchanged. Dividing $W$ by the total weight sum halves the spectral LR loss (OPN $-0.465\to-0.224$; STN $-0.448\to-0.251$), moves the STN RF spectral loss from $-0.404$ to $-0.499$, and leaves the RF spectral loss of OPN at $-0.519$.\par}
+{\raggedright\footnotesize The interpolated decimation columns correspond to the Decimation~+~interp.\ entries in Table~S6. Sum-normalization changes spectral drift and leaves the topological/directional block unchanged. Dividing $W$ by the total weight sum halves the spectral LR loss (OPN $-0.465\to-0.224$; STN $-0.448\to-0.251$), moves the STN RF spectral loss from $-0.404$ to $-0.499$, and leaves the RF spectral loss of OPN at $-0.519$.\par}
 \end{table}
