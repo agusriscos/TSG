@@ -1,8 +1,8 @@
 %% supplementary.tex
 %% Standalone supplementary file for Editorial Manager.
 %% Do not \input this file from main.tex.
-%% Sections S1--S4: methods (Eqs. (S1)--(S33), Tables S1--S2).
-%% Section S5: result Tables S3--S8. Section S6: Figs. S1--S10.
+%% Sections S1--S4: methods (Eqs. (S1)--(S34), Tables S1--S2).
+%% Section S5: result Tables S3--S13. Section S6: Figs. S1--S12.
 %% Supplementary references use the prefix [S1], [S2], ...
 \documentclass[a4paper,fleqn]{cas-sc}
 
@@ -107,16 +107,14 @@ S8. Family-level invariance (RQ4) \\
 & S9. Causal and finite-sample controls for surrogate testing (RQ3) &
 S9. Logistic phase maps (RQ5) \\
 \addlinespace[2pt]
-& & S10. Causal controls for the noise gap (RQ5) \\
-\addlinespace[2pt]
-& & S11. Quasiperiodic leakage and linear-control convergence (RQ3) \\
-\addlinespace[2pt]
 & S10. BROJA permutation null, the $R=60$ replica, and the 27-state rest (RQ2) &
+S10. Causal controls for the noise gap (RQ5) \\
+\addlinespace[2pt]
+& S11. Sampling stride on Lorenz and R\"ossler (RQ3) &
+S11. Quasiperiodic leakage and linear-control convergence (RQ3) \\
+\addlinespace[2pt]
+& S12. Pure decimation versus decimation with interpolation (RQ4) &
 S12. Unique information and synergy against the permuted null (RQ2) \\
-\addlinespace[2pt]
-& S11. Sampling stride on Lorenz and R\"ossler (RQ3) & \\
-\addlinespace[2pt]
-& S12. Pure decimation versus decimation with interpolation (RQ4) & \\
 \addlinespace[2pt]
 & S13. Idle-CPU construction versus descriptor extraction (RQ2) & \\
 \addlinespace[2pt]
@@ -459,7 +457,7 @@ Across all supervised audit blocks, 5-fold stratified cross-validation uses shuf
 \FloatBarrier
 \section{Supplementary Result Tables}
 \label{sec:S5}
-Tables~\ref{tab:S3}--\ref{tab:S13} report the numeric results cited from the main text, in that order: probabilistic calibration of the full classifier (RQ1), pairwise partial-information atoms (RQ2), the RQ2 sensitivity and control diagnostics including the paired out-of-fold Shapley intervals, the method-resolved invariance matrix (RQ4), the complete $N\times\mathrm{SNR}$ phase tables, including method-resolved algebraic disconnection (RQ5), the cardinality-matched causal controls (RQ5), the surrogate leakage, off-ceiling, and finite-sample controls (RQ3), the BROJA permutation null with the $R=60$ replica and the $27$-state rest (RQ2), the sampling-stride control on Lorenz and R\"ossler (RQ3), pure decimation versus decimation with interpolation (RQ4), and the idle-CPU construction-versus-descriptor timing split (RQ2).
+Tables~\ref{tab:S3}--\ref{tab:S13} report the numeric results cited from the main text, ordered from Table~S3 through Table~S13: probabilistic calibration of the full classifier (RQ1), pairwise partial-information atoms (RQ2), the RQ2 sensitivity and control diagnostics including the paired out-of-fold Shapley intervals, the method-resolved invariance matrix (RQ4), the complete $N\times\mathrm{SNR}$ phase tables, including method-resolved algebraic disconnection (RQ5), the cardinality-matched causal controls (RQ5), the surrogate leakage, off-ceiling, and finite-sample controls (RQ3), the BROJA permutation null with the $R=60$ replica and the $27$-state rest (RQ2), the sampling-stride control on Lorenz and R\"ossler (RQ3), pure decimation versus decimation with interpolation (RQ4), and the idle-CPU construction-versus-descriptor timing split (RQ2).
 
 \begin{table}[pos=htbp]
 \centering
@@ -582,7 +580,7 @@ One-vs-rest ($n=240$) & Visibility vs.\ rest & $1.827$ & $0.688$ & $0.555$ & $0.
 
 \begin{table}[pos=htbp]
 \centering
-\caption{RQ2 sensitivity and control diagnostics at the primary evaluation cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $n=240$) and off-ceiling controls: within-family PC variance (Panels~A1--A2), Shapley interaction controls under Macro-F1 and \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$} (Panel~B), and regularized Gaussian O-information across global, macro-group, and individual-regime scopes (Panel~C). Cited from main-text Sections~3.2, 4.2, 5.1, and~5.3, Fig.~4(c), and Table~\ref{tab:S4}.}
+\caption{RQ2 sensitivity and control diagnostics at the primary evaluation cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $n=240$) and off-ceiling controls: within-family PC variance (Panels~A1--A2), Shapley interaction controls under Macro-F1 and \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$} (Panel~B), and regularized Gaussian O-information across global, macro-group, and individual-regime scopes (Panel~C). Cited from main-text Sections~3.2, 3.3, 4.2, 5.1, and~5.3, Fig.~4(c), and Table~\ref{tab:S4}.}
 \label{tab:S5}
 \vspace{0.4em}
 {\scriptsize
@@ -868,7 +866,7 @@ $N$ & $\mathrm{SNR}$ & Classifier & Visibility & Proximity & Transition & Simila
 \addtocounter{table}{-1}%
 \makeatletter
 \def\fnum@table{Table~S7 (continued).}%
-\renewcommand{\theHtable}{S4continuedB}%
+\renewcommand{\theHtable}{S7continuedB}%
 \makeatother
 \caption{Panel~B.}
 \vspace{0.4em}
@@ -921,7 +919,7 @@ $N$ & $\mathrm{SNR}$ & Classifier &
 \addtocounter{table}{-1}%
 \makeatletter
 \def\fnum@table{Table~S7 (continued).}%
-\renewcommand{\theHtable}{S4continuedC}%
+\renewcommand{\theHtable}{S7continuedC}%
 \makeatother
 \caption{Panels~C and~D.}
 \vspace{0.4em}
@@ -1426,7 +1424,7 @@ Thick solid lines separate the four families; thin dashed lines separate sibling
 Individual descriptor ticks are omitted.
 Color is a diverging blue--white--red scale centered at zero and truncated to $[-2,\,2]$; triangular tips mark mean $z$-scores outside that interval.
 The observed range of this $12\times 105$ matrix is $[-3.316,\,3.279]$.
-Companion to the unsupervised geometry in main-text Section~3.1.}
+Companion to the unsupervised geometry in main-text Sections~3.1 and~4.1.}
 \label{fig:S2}
 \end{figure}
 
