@@ -1,0 +1,36 @@
+\begin{table}[pos=htbp]
+\centering
+\caption{Sampling stride on Lorenz ($\Delta t=0.02$) and R\"ossler ($\Delta t=0.05$) at effective length $N=1500$ ($R=20$). The retained series is a stride-$\tau$ sample of a longer RK4 record. $\tau_{\mathrm{AMI}}$ is the first minimum of the average mutual information on the clean fine series: $9$ on Lorenz and $25$ on R\"ossler. $D_{\mathrm{KL}}^{(\mathrm{dHVG})}$ medians compare the original with its IAAFT surrogate; the AUROC in that block uses $D_{\mathrm{KL}}$ as a scalar score. OPN and Transition are Random Forest original-versus-IAAFT AUROCs after a variance screen fit inside that binary panel.}
+\label{tab:S11}
+\vspace{0.3em}
+{\scriptsize
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r c r r r r r r@{}}
+\toprule
+& & & \multicolumn{4}{c}{$D_{\mathrm{KL}}^{(\mathrm{dHVG})}$} & \multicolumn{2}{c}{RF AUROC} \\
+\cmidrule(lr){4-7}\cmidrule(lr){8-9}
+System & $\tau$ & SNR & orig. & IAAFT & AUROC & $p$ & OPN & Transition \\
+\midrule
+Lorenz & 1 & $\infty$ & 0.0491 & 0.0195 & 0.840 & 0.00169 & 1.000 & 1.000 \\
+Lorenz & 5 & $\infty$ & 0.0114 & 0.0140 & 0.505 & 0.294 & 1.000 & 1.000 \\
+Lorenz & 9 & $\infty$ & 0.0185 & 0.0248 & 0.360 & 0.114 & 1.000 & 1.000 \\
+Lorenz & 10 & $\infty$ & 0.0226 & 0.0232 & 0.513 & 0.956 & 1.000 & 1.000 \\
+Lorenz & 1 & 20 & 0.0080 & 0.0089 & 0.443 & 0.756 & 0.750 & 0.825 \\
+Lorenz & 5 & 20 & 0.0087 & 0.0220 & 0.280 & 0.00486 & 1.000 & 1.000 \\
+Lorenz & 9 & 20 & 0.0145 & 0.0141 & 0.535 & 0.756 & 1.000 & 1.000 \\
+Lorenz & 10 & 20 & 0.0174 & 0.0234 & 0.353 & 0.123 & 1.000 & 1.000 \\
+R\"ossler & 1 & $\infty$ & 0.0427 & 0.0284 & 0.595 & 0.869 & 1.000 & 1.000 \\
+R\"ossler & 5 & $\infty$ & 0.0655 & 0.0379 & 0.778 & 0.014 & 1.000 & 1.000 \\
+R\"ossler & 10 & $\infty$ & 0.0806 & 0.0293 & 0.808 & 0.021 & 1.000 & 1.000 \\
+R\"ossler & 20 & $\infty$ & 0.0814 & 0.0409 & 0.828 & $4.8\times 10^{-4}$ & 1.000 & 1.000 \\
+R\"ossler & 25 & $\infty$ & 0.1473 & 0.0405 & 0.850 & $8.2\times 10^{-5}$ & 1.000 & 1.000 \\
+R\"ossler & 1 & 20 & 0.0076 & 0.0205 & 0.380 & 0.261 & 0.963 & 0.950 \\
+R\"ossler & 5 & 20 & 0.0216 & 0.0216 & 0.500 & 0.349 & 0.938 & 1.000 \\
+R\"ossler & 10 & 20 & 0.0570 & 0.0319 & 0.708 & 0.076 & 1.000 & 1.000 \\
+R\"ossler & 20 & 20 & 0.0733 & 0.0265 & 0.860 & $1.9\times 10^{-5}$ & 1.000 & 1.000 \\
+R\"ossler & 25 & 20 & 0.0725 & 0.0369 & 0.810 & $5.9\times 10^{-4}$ & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular*}
+}
+\par\smallskip
+{\raggedright\footnotesize The $\tau=1$, $20\,\mathrm{dB}$ divergence reproduces Table~6, Panel~B. The supervised Transition AUROC at that cell is $0.825$ here and $0.688$ in Table~6, Panel~B, because this screen is fit on the binary Lorenz panel rather than on the seven-regime surrogate matrix. From $\tau\ge 5$ both Lorenz views reach $1.000$ at $20\,\mathrm{dB}$.\par}
+\end{table}

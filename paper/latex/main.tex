@@ -1,0 +1,154 @@
+%% Chaos, Solitons & Fractals
+%% Single-column CAS template (cas-sc). Do not switch to cas-dc.
+%% Official class files: cas-sc.cls and cas-common.sty (CAS bundle v2.4).
+\documentclass[a4paper,fleqn]{cas-sc}
+
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tabularx}
+\usepackage{flafter}
+\usepackage{placeins}
+
+%% Native float placement. cas-sc defaults to pos=t and a high float-page
+%% threshold, which, together with \FloatBarrier, leaves short pages.
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+%% booktabs and array are already required by cas-sc; do not load them again.
+\IfPackageLoadedTF{booktabs}{}{\usepackage{booktabs}}
+\IfPackageLoadedTF{array}{}{\usepackage{array}}
+%% Editable paragraph columns for booktabs tables (no vertical rules).
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+%% Row gaps stay larger than the internal leading of multiline cells.
+%% Do not raise \arraystretch above 1.1 in those tables.
+\newcommand{\rowsep}{\addlinespace[5pt]}
+\newcommand{\rowsepcompact}{\addlinespace[3pt]}
+\newcommand{\groupsep}{\addlinespace[7.5pt]}
+
+%% Body equations stay (1), (2), ...
+%% After \appendix: heads print "Appendix A. ..."; \ref{app:a} stays "A" so that
+%% prose "Appendix~\ref{app:a}" does not double the word; eqs/tables stay A.1.
+\makeatletter
+%% Expandable test: \@seccntformat is also written into bookmarks via \edef.
+\newcommand{\tsgappseccntformat}[1]{%
+  \ifnum\pdfstrcmp{#1}{section}=0
+    Appendix~\csname the#1\endcsname\@seccntDot\hskip 0.5em
+  \else
+    \csname the#1\endcsname\@seccntDot\hskip 0.5em
+  \fi
+}
+\g@addto@macro\appendix{%
+  \setcounter{equation}{0}%
+  \setcounter{table}{0}%
+  \renewcommand{\theequation}{\thesection.\arabic{equation}}%
+  \renewcommand{\thetable}{\thesection.\arabic{table}}%
+  \renewcommand{\theHequation}{\thesection.\arabic{equation}}%
+  \renewcommand{\theHtable}{\thesection.\arabic{table}}%
+  \let\@seccntformat\tsgappseccntformat
+}
+%% amsmath keeps a single \label inside equation. This writes a second
+%% aux label for the same number and the same hyperlink anchor.
+\newcommand{\eqlabel}[1]{%
+  \@bsphack
+  \protected@write\@auxout{}{%
+    \string\newlabel{#1}{{\@currentlabel}{\thepage}{}{\@currentHref}{}}}%
+  \@esphack
+}
+\makeatother
+
+\begin{document}
+\let\WriteBookmarks\relax
+
+\shorttitle{Structural limits of time-series networks}
+\shortauthors{[TODO: First Author et al.]}
+
+\title[mode=title]{Decoupled Noise Failure, Informational Complementarity, and Structural Limits of Time-Series Networks}
+
+\author[1]{[TODO: First Author]}
+\cormark[1]
+% [TODO: orcid=0000-0000-0000-0000]
+\ead{[TODO: email]}
+% Full address placeholder: [TODO: corresponding.author@example.edu]
+\credit{[TODO: CRediT roles for First Author]}
+
+\affiliation[1]{organization={[TODO: Organization]},
+            addressline={[TODO: Address line]},
+            city={[TODO: City]},
+            postcode={[TODO: Postcode]},
+            state={[TODO: State or region]},
+            country={[TODO: Country]}}
+
+% Additional authors: copy the \author / \ead / \credit / \affiliation block.
+% \author[1]{[TODO: Second Author]}
+% \ead{[TODO: second.author@example.edu]}
+% \credit{[TODO: CRediT roles for Second Author]}
+
+\cortext[1]{Corresponding author}
+
+\begin{abstract}
+Mapping univariate time series onto complex networks characterizes dynamical regimes, yet cross-family complementarity and noise-induced failure remain poorly understood. We analyze direct graph-based time-series diagnostics across twelve desaturated synthetic regimes (stochastic, quasiperiodic, continuous chaotic, discrete chaotic, and nonstationary) and five critical frontiers. Four canonical graph families (Visibility, Proximity, Transition, and Similarity; eight base methods plus directed horizontal visibility graphs) are evaluated with sixteen topological, spectral, and directional descriptors under complementary surrogates, controlled perturbations, and length-versus-noise phase maps. Matched-cardinality controls reject eigensolver failure and separate three mechanisms: visibility spectra decay faster than local topology, weighted transition spectra outlast a saturated unweighted skeleton, and thresholded graphs lose topology and spectrum together, with correlation graphs starved once the noise-limited correlation falls below the fixed threshold, while nearest-neighbor graphs reconnect. Every family carries unique information in pairwise comparisons and against the leading principal component of the other three ($0.526$--$0.596$ bits). On the uncompressed $27$-state rest ($I=2.530$ bits) only Proximity ($0.372$), Similarity ($0.332$), and Visibility ($0.079$) clear a Holm-adjusted $p_{\mathrm{holm}}=0.040$; Transition ($0.013$ bits, null $0.0085$, $p_{\mathrm{holm}}=0.178$) does not. Synergy fractions of $46\%$--$90\%$ in nonstationary pairs at $n=40$ fail a label-permutation null. Negative Shapley interactions, with every paired out-of-fold interval strictly negative, expose substitutability across a more than $435$-fold runtime spread, so Visibility plus Similarity and Transition plus Similarity dominate the Pareto frontier. At $20\,\mathrm{dB}$, single-step directed visibility detects discrete maps rather than finely sampled flows: the Lorenz null is noise masking, and the R\"ossler null is oversampling. Under pure decimation to $N/2$, no method remains out-of-distribution invariant, so Segment's apparent stability under decimation with interpolation is an interpolation artifact. Fusion reaches a Macro-F1 near $0.93$ at $20\,\mathrm{dB}$ and yields controlled design rules for network diagnostics.
+\end{abstract}
+% Abstract word count: 280 whitespace tokens.
+
+\begin{highlights}
+\item Noise decouples visibility spectral decay from thresholded algebraic disconnection.
+\item Families carry unique information, yet compact pairs dominate the Pareto frontier.
+\item High supervised accuracy does not ensure genuine temporal or nonlinear sensitivity.
+\item At 20 dB, single-step directed visibility detects discrete maps, not flows.
+\item Perturbation invariance depends on specific algorithms, not coarse graph families.
+\end{highlights}
+
+\begin{keywords}
+Complex networks \sep Nonlinear dynamics \sep Algebraic connectivity \sep Partial information decomposition \sep Surrogate data testing \sep Temporal irreversibility
+\end{keywords}
+
+\maketitle
+
+\input{sections/01_intro}
+\input{sections/02_framework}
+\input{sections/03_protocols}
+\input{sections/04_results}
+\input{sections/05_discussion}
+\input{sections/06_conclusions}
+
+%% Generators, mappings, protocol numerics, and the software stack
+%% live in supplementary.tex (Sections S1--S4, Eqs. (S1)--(S33),
+%% Tables S1--S2). That file is submitted apart from the manuscript.
+%% Result items Tables S3--S13 and Figs. S1--S12 are Sections S5--S6.
+
+%% CRediT roles are also tagged with \credit above.
+%% \printcredits is omitted so this heading is not printed twice.
+\FloatBarrier
+\section*{CRediT authorship contribution statement}
+\noindent [TODO: First Author]: [TODO: CRediT roles, for example Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization].
+
+\section*{Declaration of competing interest}
+% [TODO: Replace the statement below if any author has a competing interest.]
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+[TODO: State the funding sources, grant numbers, and the names of the funding agencies.]
+% Elsevier standard statement. Uncomment this sentence if the work received no specific grant:
+% This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+% Research Data Option C: public code and data repository.
+The code and data that support the findings of this study are openly available at [TODO: public repository URL or DOI].
+
+\section*{Acknowledgements}
+[TODO: Acknowledgements. Delete this section if there are none.]
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author(s) used [TODO: name of the tool or service] in order to [TODO: reason]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the publication.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

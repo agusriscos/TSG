@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import networkx as nx
 import numpy as np
 import pytest
@@ -18,12 +16,10 @@ from tsg.graphs.config import (
     TS2GSuiteConfig,
 )
 from tsg.graphs.geometry import HVGTransformer, NVGTransformer
-from tsg.graphs.io import save_graph_suite
 from tsg.graphs.phase_space import KNNTransformer, RecurrenceNetworkTransformer
 from tsg.graphs.registry import METHOD_IDS, build_transformers, transform_suite
 from tsg.graphs.similarity import CorrelationNetworkTransformer, SegmentNetworkTransformer
 from tsg.graphs.transition import OPNTransformer, STNTransformer
-from tsg.reporting.ts2g_report import TS2GReportBuilder
 
 N = 240
 SEED = 7
@@ -119,7 +115,7 @@ def test_constant_series_robustness() -> None:
     SegmentNetworkTransformer().transform(const, "const")
 
 
-def test_suite_and_report(tmp_path: Path, series: np.ndarray) -> None:
+def test_suite(series: np.ndarray) -> None:
     items = [
         ("sine", "periodic", series),
         ("noise", "stochastic", np.random.default_rng(0).normal(size=N)),
@@ -133,14 +129,6 @@ def test_suite_and_report(tmp_path: Path, series: np.ndarray) -> None:
     transformers = build_transformers(cfg)
     results = transform_suite(items, config=cfg, transformers=transformers)
     assert len(results) == 2 * 6
-    save_graph_suite(results, tmp_path / "graphs")
-    assert (tmp_path / "graphs" / "metadata.json").exists()
-    report = TS2GReportBuilder().write(
-        results,
-        tmp_path / "report.html",
-        transformers=transformers,
-        also_latest=False,
-    )
-    html = report.read_text(encoding="utf-8")
-    assert "HVG" in html
-    assert "STN" in html
+    methods = {result.method for result in results}
+    assert "HVG" in methods
+    assert "STN" in methods

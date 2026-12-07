@@ -1146,7 +1146,6 @@ def _plot_topo_vs_spectral(
 
     f1_topo: list[float] = []
     f1_spec: list[float] = []
-    nan_rates: list[float] = []
     disc_rates: list[float] = []
     for s_key in snr_labels_list:
         cell = result.cells.get(n_key, {}).get(s_key, {})
@@ -1163,7 +1162,6 @@ def _plot_topo_vs_spectral(
             .get("macro_f1_mean", float("nan"))
         )
         fail = cell.get("failure_modes", {})
-        nan_rates.append(fail.get("spectral_nan_rate", float("nan")))
         disc_rates.append(fail.get("disconnection_proxy_rate", float("nan")))
 
     x = np.arange(len(snr_labels_list))
@@ -1179,8 +1177,8 @@ def _plot_topo_vs_spectral(
     axes[0].set_title(f"Topological vs spectral (N={n_ref})")
     axes[0].legend(fontsize=8)
 
-    axes[1].plot(x, nan_rates, "o-", label="spectral NaN rate", color="#3d7ea6")
-    axes[1].plot(x, disc_rates, "s--", label="disconnection proxy", color="#9a6b00")
+    # Spectral NaN rate is omitted from the figure (typically ~0 here); kept in CSV.
+    axes[1].plot(x, disc_rates, "s-", label="disconnection proxy", color="#9a6b00")
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(snr_labels_list)
     axes[1].set_ylim(0.0, 1.05)
@@ -1563,14 +1561,35 @@ class PhaseMapsAuditPipeline:
         payload = json.loads(metrics_path.read_text(encoding="utf-8"))
 
         cells = payload.get("cells", {})
+        # Prefer the grid persisted with the metrics so --plot-only respects
+        # custom landscapes (e.g. the N=1500 bundle light sweep).
+        cfg = self.config
+        saved = payload.get("config") or {}
+        if "n_grid" in saved:
+            n_grid = tuple(int(v) for v in saved["n_grid"])
+            raw_snr = saved.get("snr_db_grid", cfg.snr_db_grid)
+            snr_grid = tuple(
+                None
+                if v is None
+                or (isinstance(v, str) and v.strip().lower() in {"inf", "infty", "∞"})
+                or (isinstance(v, (int, float)) and not np.isfinite(float(v)))
+                else float(v)
+                for v in raw_snr
+            )
+            audit = cfg.audit
+            if "n_realizations" in saved:
+                audit = replace(audit, n_realizations=int(saved["n_realizations"]))
+            if "regimes" in saved:
+                audit = replace(audit, regimes=tuple(saved["regimes"]))
+            cfg = replace(cfg, audit=audit, n_grid=n_grid, snr_db_grid=snr_grid)
         thresholds = collapse_snr_thresholds(
             cells,
-            n_grid=self.config.n_grid,
-            snr_grid=self.config.snr_db_grid,
+            n_grid=cfg.n_grid,
+            snr_grid=cfg.snr_db_grid,
         )
         use_lang = lang or payload.get("lang") or self.lang
         result = PhaseMapsAuditResult(
-            config=self.config,
+            config=cfg,
             cells=cells,
             collapse_thresholds=thresholds,
             generated_at_utc=payload.get(

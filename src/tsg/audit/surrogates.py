@@ -43,6 +43,7 @@ from tsg.audit.ensemble import (
     load_generator_suite_config,
     realization_seed,
 )
+from tsg.audit.hard_frontiers_difficulty import difficulty_noise_seed
 from tsg.audit.features import (
     all_feature_names,
     family_feature_mask,
@@ -56,6 +57,7 @@ from tsg.descriptors.config import DescriptorConfig
 from tsg.descriptors.directional import temporal_irreversibility_kl
 from tsg.descriptors.pipeline import DescriptorPipeline, results_to_matrix
 from tsg.generators.config import GeneratorSuiteConfig
+from tsg.generators.perturbations import add_white_noise_snr
 from tsg.generators.registry import REGIME_LABELS, build_generator
 from tsg.generators.surrogates import (
     IAAFT_CONVERGENCE_CRITERION,
@@ -84,6 +86,61 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SURROGATE_CONFIG = _REPO_ROOT / "configs" / "phase2_surrogates.yaml"
 
 
+def _parse_snr_db(value: Any) -> float | None:
+    """Map YAML ``null`` / ``inf`` / missing to clean series; else finite SNR."""
+    if value is None:
+        return None
+    if isinstance(value, str) and value.strip().lower() in {
+        "inf",
+        "infty",
+        "none",
+        "null",
+        "∞",
+        "",
+    }:
+        return None
+    number = float(value)
+    if not np.isfinite(number):
+        return None
+    return float(number)
+
+
+def _format_snr_db(snr_db: float | None) -> str:
+    """Human-readable SNR token (``inf`` = clean)."""
+    if snr_db is None or not np.isfinite(snr_db):
+        return "inf"
+    value = float(snr_db)
+    if value.is_integer():
+        return str(int(value))
+    return f"{value:g}"
+
+
+def _apply_observational_snr(
+    values: NDArray[np.floating],
+    *,
+    snr_db: float | None,
+    base_seed: int,
+    dataset_id: str,
+    realization: int,
+    n_steps: int,
+) -> NDArray[np.floating]:
+    """Inject white noise at ``snr_db`` using the B3 difficulty noise stream.
+
+    Clean series (``snr_db is None``) are returned unchanged. The noise RNG is
+    aligned with :func:`difficulty_noise_seed` so the same ``(N, SNR, regime, r)``
+    observational panel matches hard-frontiers / phase-maps cells.
+    """
+    if snr_db is None:
+        return np.asarray(values, dtype=float).ravel()
+    noise_seed = difficulty_noise_seed(
+        int(base_seed), dataset_id, int(realization), int(n_steps), float(snr_db)
+    )
+    rng = np.random.default_rng(noise_seed)
+    return add_white_noise_snr(
+        np.asarray(values, dtype=float).ravel(), float(snr_db), rng
+    )
+
+
 @dataclass(frozen=True)
 class SurrogateAuditConfig:
     """Configuration for the Bloque-2 surrogate audit."""
@@ -93,6 +150,7 @@ class SurrogateAuditConfig:
     iaaft_max_iter: int = IAAFT_DEFAULT_MAX_ITER
     iaaft_min_iter: int = IAAFT_DEFAULT_MIN_ITER
     iaaft_tol: float = IAAFT_DEFAULT_TOL
+    snr_db: float | None = None
 
     @classmethod
     def from_yaml(cls, path: Path | str) -> SurrogateAuditConfig:
@@ -111,6 +169,7 @@ class SurrogateAuditConfig:
             iaaft_max_iter=int(surr.get("iaaft_max_iter", IAAFT_DEFAULT_MAX_ITER)),
             iaaft_min_iter=int(surr.get("iaaft_min_iter", IAAFT_DEFAULT_MIN_ITER)),
             iaaft_tol=float(surr.get("iaaft_tol", IAAFT_DEFAULT_TOL)),
+            snr_db=_parse_snr_db(surr.get("snr_db")),
         )
 
     def with_profile(self, profile: str) -> SurrogateAuditConfig:
@@ -147,6 +206,7 @@ class SurrogateAuditResult:
                 "methods": list(audit.methods),
                 "families": {k: list(v) for k, v in audit.families.items()},
                 "surrogate_kinds": list(self.config.kinds),
+                "snr_db": _format_snr_db(self.config.snr_db),
                 "iaaft_max_iter": self.config.iaaft_max_iter,
                 "iaaft_min_iter": self.config.iaaft_min_iter,
                 "iaaft_tol": self.config.iaaft_tol,
@@ -260,7 +320,14 @@ def _surrogate_job(
     generator = build_generator(dataset_id, gen_cfg)
     seed = realization_seed(audit.seed, dataset_id, r)
     series = generator.generate(audit.n_steps, seed=seed)
-    values = np.asarray(series.values, dtype=float).ravel()
+    values = _apply_observational_snr(
+        np.asarray(series.values, dtype=float).ravel(),
+        snr_db=config.snr_db,
+        base_seed=audit.seed,
+        dataset_id=dataset_id,
+        realization=r,
+        n_steps=audit.n_steps,
+    )
 
     rng = np.random.default_rng(_surrogate_seed(seed, kind, r))
     surr = make_surrogate(
@@ -284,6 +351,7 @@ def _surrogate_job(
         "realization": r,
         "seed": seed,
         "surrogate_kind": kind,
+        "snr_db": config.snr_db,
         "matrix": matrix,
         "series_length": int(values.size),
     }
@@ -794,6 +862,7 @@ def _format_markdown(result: SurrogateAuditResult) -> str:
         f"- Generado: `{result.generated_at_utc}`",
         f"- Profile: `{result.config.audit.profile}`",
         f"- R={result.config.audit.n_realizations}, N={result.config.audit.n_steps}",
+        f"- SNR (dB): `{_format_snr_db(result.config.snr_db)}`",
         f"- Métodos: `{', '.join(result.config.audit.methods)}`",
         f"- Regímenes: `{', '.join(result.config.audit.regimes)}`",
         (
@@ -892,11 +961,12 @@ class SurrogateAuditPipeline:
     ) -> SurrogateAuditResult:
         cfg = self.config
         logger.info(
-            "Surrogate audit profile=%s R=%d N=%d regimes=%s methods=%s kinds=%s "
+            "Surrogate audit profile=%s R=%d N=%d SNR=%s regimes=%s methods=%s kinds=%s "
             "iaaft_max_iter=%d iaaft_min_iter=%d iaaft_tol=%g criterion=%s workers=%d",
             cfg.audit.profile,
             cfg.audit.n_realizations,
             cfg.audit.n_steps,
+            _format_snr_db(cfg.snr_db),
             cfg.audit.regimes,
             cfg.audit.methods,
             cfg.kinds,
@@ -1356,11 +1426,20 @@ def _dhvg_kl_realization(
     iaaft_max_iter: int,
     iaaft_min_iter: int,
     iaaft_tol: float,
+    snr_db: float | None = None,
+    base_seed: int = 42,
 ) -> dict[str, Any]:
     """Rebuild one realization and return ``kl_inout`` for each surrogate kind."""
     generator = build_generator(dataset_id, generator_config)
     series = generator.generate(n_steps, seed=seed)
-    values = np.asarray(series.values, dtype=float).ravel()
+    values = _apply_observational_snr(
+        np.asarray(series.values, dtype=float).ravel(),
+        snr_db=snr_db,
+        base_seed=base_seed,
+        dataset_id=dataset_id,
+        realization=realization,
+        n_steps=n_steps,
+    )
     if int(values.size) != int(series_length):
         raise RuntimeError(
             f"Series length mismatch for {dataset_id} r={realization}: "
@@ -1451,6 +1530,8 @@ def _recompute_kl_map(
                 config.iaaft_max_iter,
                 config.iaaft_min_iter,
                 config.iaaft_tol,
+                config.snr_db,
+                audit.seed,
             )
             for dataset_id, realization, seed, kinds, series_length in tasks
         )
@@ -1467,6 +1548,8 @@ def _recompute_kl_map(
                 config.iaaft_max_iter,
                 config.iaaft_min_iter,
                 config.iaaft_tol,
+                config.snr_db,
+                audit.seed,
             )
             for dataset_id, realization, seed, kinds, series_length in tasks
         ]

@@ -40,6 +40,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--n-realizations", type=int, default=None)
     parser.add_argument("--n-steps", type=int, default=None)
     parser.add_argument(
+        "--snr-db",
+        type=float,
+        default=None,
+        help=(
+            "Observational white-noise SNR in dB applied to originals before "
+            "surrogates. Omit (default) for clean series. Use e.g. 20 for the "
+            "N=1500 / SNR=20 evaluation cell."
+        ),
+    )
+    parser.add_argument(
         "--quick",
         action="store_true",
         help="Smoke mode: R=3, N=400, drop RN (fast sanity check).",
@@ -94,7 +104,10 @@ def main() -> None:
         audit = replace(audit, n_realizations=args.n_realizations)
     if args.n_steps is not None:
         audit = replace(audit, n_steps=args.n_steps)
-    config = replace(config, audit=audit)
+    snr_db = config.snr_db
+    if args.snr_db is not None:
+        snr_db = float(args.snr_db)
+    config = replace(config, audit=audit, snr_db=snr_db)
 
     lang = resolve_lang(config.audit.profile, args.lang)
     workers = default_workers() if args.workers is None else max(1, int(args.workers))
@@ -105,12 +118,14 @@ def main() -> None:
         pipeline.plot_only(args.output_dir, lang=lang)
         return
 
+    snr_label = "inf" if config.snr_db is None else f"{config.snr_db:g}"
     logger.info(
-        "Starting surrogate audit profile=%s R=%d N=%d regimes=%s methods=%s "
+        "Starting surrogate audit profile=%s R=%d N=%d SNR=%s regimes=%s methods=%s "
         "workers=%d lang=%s",
         config.audit.profile,
         config.audit.n_realizations,
         config.audit.n_steps,
+        snr_label,
         config.audit.regimes,
         config.audit.methods,
         workers,

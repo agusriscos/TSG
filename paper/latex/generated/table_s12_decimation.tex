@@ -1,0 +1,51 @@
+\begin{table}[pos=htbp]
+\centering
+\caption{Pure decimation to length $N/2=750$ against the published decimation-plus-linear-interpolation column (Table~S6). Both arms train on clean series of length $N=1500$ and score the perturbed series out of distribution. Panel~B isolates spectral and topological/directional blocks of STN and OPN, with and without dividing every transition weight by the total weight sum.}
+\label{tab:S12}
+\vspace{0.3em}
+{\scriptsize
+{\raggedright\textit{Panel A: Median drift and $\Delta\mathrm{Macro\text{-}F1}$}\par}
+\vspace{0.2em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r r r r r@{}}
+\toprule
+Method & Drift, pure & RF pure & LR pure & RF interp. & LR interp. \\
+\midrule
+NVG & 0.208 & $-$0.280 & $-$0.264 & $-$0.462 & $-$0.320 \\
+HVG & 0.370 & $-$0.550 & $-$0.430 & $-$0.521 & $-$0.393 \\
+RN & 0.338 & $-$0.400 & $-$0.687 & $-$0.462 & $-$0.441 \\
+kNN & 0.238 & $-$0.586 & $-$0.416 & $-$0.393 & $-$0.326 \\
+STN & 0.330 & $-$0.401 & $-$0.398 & $-$0.433 & $-$0.440 \\
+OPN & 0.101 & $-$0.590 & $-$0.347 & $-$0.709 & $-$0.703 \\
+Correlation & 0.160 & $-$0.531 & $-$0.595 & $-$0.426 & $-$0.411 \\
+Segment & 0.560 & $-$0.477 & $-$0.613 & $-$0.031 & $-$0.100 \\
+\bottomrule
+\end{tabular*}
+\vspace{0.45em}
+{\raggedright\textit{Panel B: STN and OPN blocks}\par}
+\vspace{0.2em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l l l r r@{}}
+\toprule
+Method & Weights & Block & Model & Drift & $\Delta$F1 \\
+\midrule
+STN & Raw & Spectral & LR & 0.012 & $-$0.448 \\
+STN & Raw & Spectral & RF & 0.012 & $-$0.404 \\
+STN & Raw & Topo./dir. & LR & 0.340 & $-$0.281 \\
+STN & Raw & Topo./dir. & RF & 0.340 & $-$0.464 \\
+OPN & Raw & Spectral & LR & 0.095 & $-$0.465 \\
+OPN & Raw & Spectral & RF & 0.095 & $-$0.519 \\
+OPN & Raw & Topo./dir. & LR & 0.133 & $-$0.287 \\
+OPN & Raw & Topo./dir. & RF & 0.133 & $-$0.414 \\
+STN & Sum-normalized & Spectral & LR & 0.064 & $-$0.251 \\
+STN & Sum-normalized & Spectral & RF & 0.064 & $-$0.499 \\
+STN & Sum-normalized & Topo./dir. & LR & 0.340 & $-$0.281 \\
+STN & Sum-normalized & Topo./dir. & RF & 0.340 & $-$0.464 \\
+OPN & Sum-normalized & Spectral & LR & 0.035 & $-$0.224 \\
+OPN & Sum-normalized & Spectral & RF & 0.035 & $-$0.519 \\
+OPN & Sum-normalized & Topo./dir. & LR & 0.133 & $-$0.287 \\
+OPN & Sum-normalized & Topo./dir. & RF & 0.133 & $-$0.414 \\
+\bottomrule
+\end{tabular*}
+}
+\par\smallskip
+{\raggedright\footnotesize The interpolated column is read from the published invariance table and is not recomputed. Sum-normalization changes spectral drift and leaves the topological/directional block unchanged. Dividing $W$ by the total weight sum halves the spectral LR loss (OPN $-0.465\to-0.224$; STN $-0.448\to-0.251$), moves the STN RF spectral loss from $-0.404$ to $-0.499$, and leaves the RF spectral loss of OPN at $-0.519$.\par}
+\end{table}

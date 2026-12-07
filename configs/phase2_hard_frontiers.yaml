@@ -1,7 +1,6 @@
 # Bloque 3 — fronteras dinámicas difíciles.
-# phase1_audit.yaml no se modifica. Los rangos de Hurst, ARMA, Rössler, Hénon,
-# logístico débil y el empalme de régimen viven en los dataclasses de
-# tsg.generators.config (valores por defecto de la especificación).
+# Los rangos de Hurst, ARMA, Rössler, Hénon, logístico débil y el empalme de
+# régimen viven en los dataclasses de tsg.generators.config.
 audit:
   n_steps: 1500
   n_realizations: 30

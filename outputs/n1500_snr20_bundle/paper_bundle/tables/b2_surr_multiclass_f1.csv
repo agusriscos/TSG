@@ -1,0 +1,11 @@
+family,model,macro_f1_mean,macro_f1_std
+visibility,random_forest,0.6313479667,0.02559052141
+visibility,logistic,0.5951627432,0.03199952795
+transition,random_forest,0.5529009835,0.02907141139
+transition,logistic,0.4916514406,0.03068138362
+proximity,random_forest,0.6821519402,0.03324525294
+proximity,logistic,0.669967681,0.04665788431
+similarity,random_forest,0.5691407215,0.03287763361
+similarity,logistic,0.5069774996,0.04036494191
+full,random_forest,0.7069150842,0.03336531702
+full,logistic,0.693993022,0.04820637959

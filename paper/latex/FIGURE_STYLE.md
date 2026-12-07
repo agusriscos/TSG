@@ -1,0 +1,9 @@
+### Estándar visual obligatorio para todas las figuras del manuscrito
+1. **Buscar antes de crear:** Inspecciona primero los artefactos cacheados (`records.pkl`, JSON/CSV de resultados) y scripts en `src/tsg/audit/` o `paper/latex/figures/`. Si la figura ya existe, reutiliza y mejora el código existente; nunca inventes números ni relances simulaciones costosas si los resultados ya están guardados.
+2. **Etiquetas canónicas:** Usa exclusivamente `src/tsg/audit/publication_labels.py` (nombres de Tabla 1, familias/métodos de Tabla 2 y símbolos de Tabla 3). Prohibido dejar identificadores internos de Python (`white_noise`, `arma_correlated`, `nvg_c`, etc.).
+3. **Paleta coherente de familias:** Mantén los mismos colores de `Fig. S7` en todas las figuras (`Visibility`, `Proximity`, `Transition`, `Similarity` + gris oscuro/negro para `Full`).
+4. **Acabado Elsevier (`cas-sc`):**
+   - Sin título global interno de Matplotlib (el pie de figura de LaTeX ya hace esa función).
+   - Etiquetas de subpanel en negrita `(a)`, `(b)`, `(c)`, `(d)` consistentes y sin solapes.
+   - Guarda en `paper/latex/figures/Figure_X.pdf` (vectorial, mapas de calor/imágenes a 300 dpi) y `pad_inches=0.06` en `savefig(..., bbox_inches="tight", pad_inches=0.06)` (aplica también este padding en `src/tsg/audit/artifacts.py` para corregir el roce del borde derecho en `Fig. S7`).
+5. **Integración y verificación:** Sustituye la caja placeholder en el `.tex` correspondiente por `\includegraphics[width=\textwidth]{figures/Figure_X.pdf}`, recompila el PDF y confirma cero referencias rotas, cero avisos de flotantes y cierre exacto `Page N of N`.

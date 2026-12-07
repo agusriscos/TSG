@@ -173,13 +173,13 @@ PROPER_COLUMNS: tuple[str, ...] = (
 )
 
 _TABLE_BUNDLE_NAMES: dict[str, str] = {
-    "difficulty_curve.csv": "b3_difficulty_curve.csv",
-    "critical_pairs_binary_hard.csv": "b3_critical_pairs_binary_hard.csv",
-    "proper_scores_n1500_clean.csv": "b3_proper_scores_n1500_clean.csv",
-    "headline_operating_point.csv": "b3_headline_operating_point.csv",
+    "difficulty_curve.csv": "b3_hard_difficulty_curve.csv",
+    "critical_pairs_binary_hard.csv": "b3_hard_critical_pairs_binary_hard.csv",
+    "proper_scores_n1500_clean.csv": "b3_hard_proper_scores_n1500_clean.csv",
+    "headline_operating_point.csv": "b3_hard_headline_operating_point.csv",
     # Headline ablation replaces the saturated clean-panel F1 table in the bundle.
-    "ablation.csv": "b3_ablation.csv",
-    "ablation_n1500_clean.csv": "b3_ablation_n1500_clean.csv",
+    "ablation.csv": "b3_hard_ablation.csv",
+    "ablation_n1500_clean.csv": "b3_hard_ablation_n1500_clean.csv",
 }
 _FIGURE_BUNDLE_STEMS: dict[str, str] = {
     "04_family_ablation_scores": "b3_hard_04_family_ablation_scores",
@@ -2145,7 +2145,9 @@ def run_difficulty_protocol(
     save_table_csv(tables_dir / "headline_operating_point.csv", headline)
 
     destination = (
-        Path(bundle_dir) if bundle_dir is not None else _REPO_ROOT / "outputs" / "paper_bundle"
+        Path(bundle_dir)
+        if bundle_dir is not None
+        else _REPO_ROOT / "outputs" / "n1500_snr20_bundle" / "paper_bundle"
     )
     ablation_path = write_headline_ablation_artifacts(
         x=x_head,

@@ -1,0 +1,13 @@
+model,pair,sii,v_empty
+logistic,vis+prox,-0.315535298,0.01282051282
+logistic,vis+trans,-0.2370817146,0.01282051282
+logistic,vis+sim,-0.3038842639,0.01282051282
+logistic,prox+trans,-0.2023041773,0.01282051282
+logistic,prox+sim,-0.2850061975,0.01282051282
+logistic,trans+sim,-0.2531266881,0.01282051282
+random_forest,vis+prox,-0.3074268324,0.01282051282
+random_forest,vis+trans,-0.2938463851,0.01282051282
+random_forest,vis+sim,-0.2865544178,0.01282051282
+random_forest,prox+trans,-0.2625043938,0.01282051282
+random_forest,prox+sim,-0.2827292615,0.01282051282
+random_forest,trans+sim,-0.2587123062,0.01282051282

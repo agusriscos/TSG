@@ -1,0 +1,138 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{davies1987tests}
+R.~B. Davies, D.~S. Harte, Tests for {H}urst effect, Biometrika 74~(1) (1987)
+  95--101.
+\newblock \href {https://doi.org/10.1093/biomet/74.1.95}
+  {\path{doi:10.1093/biomet/74.1.95}}.
+
+\bibitem{lacasa2008from}
+L.~Lacasa, B.~Luque, F.~Ballesteros, J.~Luque, J.~C. Nu{\~n}o, From time series
+  to complex networks: The visibility graph, Proceedings of the National
+  Academy of Sciences (PNAS) 105~(13) (2008) 4972--4975.
+\newblock \href {https://doi.org/10.1073/pnas.0709247105}
+  {\path{doi:10.1073/pnas.0709247105}}.
+
+\bibitem{luque2009horizontal}
+B.~Luque, L.~Lacasa, F.~Ballesteros, J.~Luque, Horizontal visibility graphs:
+  Exact results for random time series, Physical Review E 80~(4) (2009) 046103.
+\newblock \href {https://doi.org/10.1103/PhysRevE.80.046103}
+  {\path{doi:10.1103/PhysRevE.80.046103}}.
+
+\bibitem{takens1981detecting}
+F.~Takens, Detecting strange attractors in turbulence, in: D.~Rand, L.-S. Young
+  (Eds.), Dynamical Systems and Turbulence, {W}arwick 1980, Vol. 898 of Lecture
+  Notes in Mathematics, Springer, Berlin, 1981, pp. 366--381.
+\newblock \href {https://doi.org/10.1007/BFb0091924}
+  {\path{doi:10.1007/BFb0091924}}.
+
+\bibitem{theiler1986spurious}
+J.~Theiler, Spurious dimension from correlation algorithms applied to limited
+  time-series data, Physical Review A 34~(3) (1986) 2427--2432.
+\newblock \href {https://doi.org/10.1103/PhysRevA.34.2427}
+  {\path{doi:10.1103/PhysRevA.34.2427}}.
+
+\bibitem{donner2010recurrence}
+R.~V. Donner, Y.~Zou, J.~F. Donges, N.~Marwan, J.~Kurths, Recurrence
+  networks---a novel paradigm for nonlinear time series analysis, New Journal
+  of Physics 12~(3) (2010) 033025.
+\newblock \href {https://doi.org/10.1088/1367-2630/12/3/033025}
+  {\path{doi:10.1088/1367-2630/12/3/033025}}.
+
+\bibitem{xu2008superfamily}
+X.~Xu, J.~Zhang, M.~Small, Superfamily phenomena and motifs of networks induced
+  from time series, Proceedings of the National Academy of Sciences (PNAS)
+  105~(50) (2008) 19601--19605.
+\newblock \href {https://doi.org/10.1073/pnas.0806082105}
+  {\path{doi:10.1073/pnas.0806082105}}.
+
+\bibitem{campanharo2011duality}
+A.~S. L.~O. Campanharo, M.~I. Sirer, R.~D. Malmgren, F.~M. Ramos, L.~A.~N.
+  Amaral, Duality between time series and networks, PLoS ONE 6~(8) (2011)
+  e23378.
+\newblock \href {https://doi.org/10.1371/journal.pone.0023378}
+  {\path{doi:10.1371/journal.pone.0023378}}.
+
+\bibitem{bandt2002permutation}
+C.~Bandt, B.~Pompe, Permutation entropy: A natural complexity measure for time
+  series, Physical Review Letters 88 (2002) 174102.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.88.174102}
+  {\path{doi:10.1103/PhysRevLett.88.174102}}.
+
+\bibitem{small2013ordinal}
+M.~Small, Complex networks from time series: Capturing dynamics, in: 2013
+  {IEEE} International Symposium on Circuits and Systems ({ISCAS}), 2013, pp.
+  2509--2512.
+\newblock \href {https://doi.org/10.1109/ISCAS.2013.6572389}
+  {\path{doi:10.1109/ISCAS.2013.6572389}}.
+
+\bibitem{yang2008complex}
+Y.~Yang, H.~Yang, Complex network-based time series analysis, Physica A:
+  Statistical Mechanics and its Applications 387~(5--6) (2008) 1381--1386.
+\newblock \href {https://doi.org/10.1016/j.physa.2007.10.055}
+  {\path{doi:10.1016/j.physa.2007.10.055}}.
+
+\bibitem{williams2010nonnegative}
+P.~L. Williams, R.~D. Beer, Nonnegative decomposition of multivariate
+  information (2010).
+\newblock \href {http://arxiv.org/abs/1004.2515} {\path{arXiv:1004.2515}},
+  \href {https://doi.org/10.48550/arXiv.1004.2515}
+  {\path{doi:10.48550/arXiv.1004.2515}}.
+
+\bibitem{barrett2015exploration}
+A.~B. Barrett, Exploration of synergistic and redundant information sharing in
+  static and dynamical {G}aussian systems, Physical Review E 91 (2015) 052802.
+\newblock \href {https://doi.org/10.1103/PhysRevE.91.052802}
+  {\path{doi:10.1103/PhysRevE.91.052802}}.
+
+\bibitem{rosas2019quantifying}
+F.~E. Rosas, P.~A.~M. Mediano, M.~Gastpar, H.~J. Jensen, Quantifying high-order
+  interdependencies via multivariate extensions of the mutual information,
+  Physical Review E 100 (2019) 032305.
+\newblock \href {https://doi.org/10.1103/PhysRevE.100.032305}
+  {\path{doi:10.1103/PhysRevE.100.032305}}.
+
+\bibitem{shapley1953value}
+L.~S. Shapley, A value for {$n$}-person games, in: H.~W. Kuhn, A.~W. Tucker
+  (Eds.), Contributions to the Theory of Games, {V}olume {II}, no.~28 in Annals
+  of Mathematics Studies, Princeton University Press, Princeton, NJ, 1953, pp.
+  307--317.
+\newblock \href {https://doi.org/10.1515/9781400881970-018}
+  {\path{doi:10.1515/9781400881970-018}}.
+
+\bibitem{grabisch1999axiomatic}
+M.~Grabisch, M.~Roubens, An axiomatic approach to the concept of interaction
+  among players in cooperative games, International Journal of Game Theory
+  28~(4) (1999) 547--565.
+\newblock \href {https://doi.org/10.1007/s001820050125}
+  {\path{doi:10.1007/s001820050125}}.
+
+\bibitem{holm1979simple}
+S.~Holm, \href{https://www.jstor.org/stable/4615733}{A simple sequentially
+  rejective multiple test procedure}, Scandinavian Journal of Statistics 6~(2)
+  (1979) 65--70.
+\newline\urlprefix\url{https://www.jstor.org/stable/4615733}
+
+\bibitem{schreiber1996improved}
+T.~Schreiber, A.~Schmitz, Improved surrogate data for nonlinearity tests,
+  Physical Review Letters 77~(4) (1996) 635--638.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.77.635}
+  {\path{doi:10.1103/PhysRevLett.77.635}}.
+
+\bibitem{bertschinger2014quantifying}
+N.~Bertschinger, J.~Rauh, E.~Olbrich, J.~Jost, N.~Ay, Quantifying unique
+  information, Entropy 16~(4) (2014) 2161--2183.
+\newblock \href {https://doi.org/10.3390/e16042161}
+  {\path{doi:10.3390/e16042161}}.
+
+\bibitem{breiman2001random}
+L.~Breiman, Random forests, Machine Learning 45~(1) (2001) 5--32.
+\newblock \href {https://doi.org/10.1023/A:1010933404324}
+  {\path{doi:10.1023/A:1010933404324}}.
+
+\end{thebibliography}

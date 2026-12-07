@@ -1,0 +1,1584 @@
+%% supplementary.tex
+%% Standalone supplementary file for Editorial Manager.
+%% Do not \input this file from main.tex.
+%% Sections S1--S4: methods (Eqs. (S1)--(S33), Tables S1--S2).
+%% Section S5: result Tables S3--S8. Section S6: Figs. S1--S10.
+%% Supplementary references use the prefix [S1], [S2], ...
+\documentclass[a4paper,fleqn]{cas-sc}
+
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tabularx}
+\usepackage[section]{placeins}
+%% booktabs, array, and makecell are already required by cas-sc.
+\IfPackageLoadedTF{booktabs}{}{\usepackage{booktabs}}
+\IfPackageLoadedTF{array}{}{\usepackage{array}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+%% Row gaps stay larger than the internal leading of multiline cells.
+%% Do not raise \arraystretch above 1.1 in those tables.
+\newcommand{\rowsep}{\addlinespace[5pt]}
+\newcommand{\rowsepcompact}{\addlinespace[3pt]}
+\newcommand{\groupsep}{\addlinespace[7.5pt]}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+%% Citation numbers are prefixed so they cannot be confused with the
+%% main-text bibliography. Each number carries its own S, including ranges.
+\renewcommand{\citenumfont}[1]{S#1}
+\makeatletter
+\renewcommand{\@biblabel}[1]{[S#1]}
+%% Supplement header: title, authors, and correspondence only.
+%% The article-info column and the keyword list belong to the main text.
+\RenewDocumentCommand{\MaketitleBox}{O{}}{%
+  \begingroup
+  \def\baselinestretch{1}%
+  \@title\par
+  \endgroup
+  \begingroup
+  \normalsize\stmauthors\par
+  \stmcollab\par
+  {\footnotesize\itshape\stmaddress\par}%
+  \endgroup
+}
+\makeatother
+
+\begin{document}
+\let\WriteBookmarks\relax
+
+\shorttitle{Supplementary material}
+\shortauthors{[TODO: First Author et al.]}
+
+\title[mode=title]{Supplementary Material: Decoupled Noise Failure, Informational Complementarity, and Structural Limits of Time-Series Networks}
+
+\author[1]{[TODO: First Author]}
+\cormark[1]
+\ead{[TODO: email]}
+
+\affiliation[1]{organization={[TODO: Organization]},
+            addressline={[TODO: Address line]},
+            city={[TODO: City]},
+            postcode={[TODO: Postcode]},
+            state={[TODO: State or region]},
+            country={[TODO: Country]}}
+
+\cortext[1]{Corresponding author}
+
+\maketitle
+
+\vspace{0.8em}
+\noindent{\large\bfseries Overview of Supplementary Material}\par
+\vspace{0.45em}
+{\footnotesize
+\setlength{\tabcolsep}{5pt}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\hsize=1.15\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=0.85\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Sections} & \textbf{Tables} & \textbf{Figures} \\
+\midrule
+S1. Generators, evaluation cells, and controlled perturbations &
+S1. Evaluation cells &
+S1. Macro-group PCA (RQ1) \\
+\addlinespace[2pt]
+S2. Canonical TS2G mappings and information-theoretic formulations &
+S2. Controlled perturbations &
+S2. Mean descriptor profiles (RQ1) \\
+\addlinespace[2pt]
+S3. Numerical details of audit protocols (RQ1--RQ5) &
+S3. Probabilistic calibration (RQ1) &
+S3. Clean-panel separability (RQ1) \\
+\addlinespace[2pt]
+S4. Computational environment and determinism &
+S4. Pairwise PID atoms (RQ2) &
+S4. Single-family confusion (RQ1) \\
+\addlinespace[2pt]
+S5. Supplementary result tables &
+S5. RQ2 sensitivity and controls &
+S5. Confusion versus geometry (RQ1) \\
+\addlinespace[2pt]
+S6. Supplementary figures &
+S6. Method-resolved invariance (RQ4) &
+S6. MMI PID atoms (RQ2) \\
+\addlinespace[2pt]
+& S7. $N\times\mathrm{SNR}$ phase tables (RQ5) &
+S7. Surrogate-type classification (RQ3) \\
+\addlinespace[2pt]
+& S8. Causal controls for the noise gap (RQ5) &
+S8. Family-level invariance (RQ4) \\
+\addlinespace[2pt]
+& S9. Causal and finite-sample controls for surrogate testing (RQ3) &
+S9. Logistic phase maps (RQ5) \\
+\addlinespace[2pt]
+& & S10. Causal controls for the noise gap (RQ5) \\
+\addlinespace[2pt]
+& & S11. Quasiperiodic leakage and linear-control convergence (RQ3) \\
+\addlinespace[2pt]
+& S10. BROJA permutation null, the $R=60$ replica, and the 27-state rest (RQ2) &
+S12. Unique information and synergy against the permuted null (RQ2) \\
+\addlinespace[2pt]
+& S11. Sampling stride on Lorenz and R\"ossler (RQ3) & \\
+\addlinespace[2pt]
+& S12. Pure decimation versus decimation with interpolation (RQ4) & \\
+\addlinespace[2pt]
+& S13. Idle-CPU construction versus descriptor extraction (RQ2) & \\
+\addlinespace[2pt]
+Supplementary References & & \\
+\bottomrule
+\end{tabularx}
+}
+\vspace{0.9em}
+
+\section{Synthetic Generators, Evaluation Cells, and Controlled Perturbations}
+\label{sec:S1}
+Every retained realization is addressed by a regime identifier $d$ and a zero-based replicate index $r\in\{0,\dots,R-1\}$. Its generator seed is
+\begin{equation}
+\label{eq:S1}
+s(d,r)=42+1000\,\iota(d)+r,
+\end{equation}
+where $\iota(d)$ is the position of regime $d$ in the ordered canonical regime catalog. The 12 audited regimes and their seed positions are white noise (0), Brownian motion (1), quasiperiodic (3), Lorenz flow (4), full logistic map (5), antipersistent fBm (6), persistent fBm (7), correlated ARMA (8), R\"ossler flow (9), H\'enon map (10), weak logistic map (11), and regime switching (12); position 2 is reserved for the excluded pure-sinusoid control. Throughout Section~S1, continuous uniform draws $U[a,b)$ sample the half-open interval $[a,b)$, and discrete uniform integer draws sample the half-open integer interval $[a,b)$.
+
+When a finite $\mathrm{SNR}$ is requested, additive observational noise is drawn from an independent pseudo-random stream. Letting $v=\operatorname{Var}(x)$ denote the empirical population variance of the clean series, $v$ is replaced by $1$ whenever $v<10^{-15}$, and the observed series is formed as
+\begin{equation}
+\label{eq:S2}
+y_{t}=x_{t}+\varepsilon_{t},\qquad\varepsilon_{t}\stackrel{\mathrm{i.i.d.}}{\sim}\mathcal{N}\!\bigl(0,\operatorname{Var}(\varepsilon)\bigr),\qquad\operatorname{Var}(\varepsilon)=v/10^{\mathrm{SNR}/10}.
+\end{equation}
+The observational noise seed is $s(d,r)+1000003\,N+97\,\tau_{\mathrm{SNR}}+913373$, where $\tau_{\mathrm{SNR}}=0$ for a clean series and $\tau_{\mathrm{SNR}}=\mathrm{round}(1000\,\mathrm{SNR})+50000$ otherwise. A clean series ($\mathrm{SNR}=\infty$) is returned unchanged.
+
+\textbf{White noise.} With $\sigma=1$,
+\begin{equation}
+\label{eq:S3}
+x_{t}=\sigma\,\xi_{t},\qquad\xi_{t}\stackrel{\mathrm{i.i.d.}}{\sim}\mathcal{N}(0,1),\quad t=0,\dots,N-1.
+\end{equation}
+There is no burn-in.
+
+\textbf{Brownian motion.} With $\sigma=1$ and the same Gaussian increments,
+\begin{equation}
+\label{eq:S4}
+x_{t}=\sigma\sum_{k=0}^{t}\xi_{k}.
+\end{equation}
+Rather than imposing an explicit Hurst parameter, the trajectory is generated directly as the cumulative sum of unit-variance Gaussian white noise. As for every other regime, this integrated path is evaluated in raw level space rather than in first differences. There is no burn-in.
+
+\textbf{Fractional Brownian motion.} Antipersistent realizations draw $H\sim U[0.15,0.25)$ and persistent realizations draw $H\sim U[0.75,0.85)$. Unit-variance fractional Gaussian noise has autocovariance
+\begin{equation}
+\label{eq:S5}
+\gamma(k)=\frac{1}{2}\left(\lvert k+1\rvert^{2H}+\lvert k-1\rvert^{2H}-2\lvert k\rvert^{2H}\right).
+\end{equation}
+The Davies--Harte circulant embedding \cite{davies1987tests} starts at length $m=2(N-1)$ and doubles repeatedly whenever its smallest eigenvalue falls below $-10^{-8}$ times its maximum absolute eigenvalue, up to $m\le 16N$. If the embedding remains indefinite, the generator falls back to a Toeplitz Cholesky factorization, adding a diagonal jitter of $10^{-10}I$ and multiplying that jitter by $10$ across at most six attempts. The returned path is
+\begin{equation}
+\label{eq:S6}
+x_{t}=\sigma\sum_{k=0}^{t}g_{k},\qquad\sigma=1,
+\end{equation}
+where $g$ is the length-$N$ fractional Gaussian noise sequence. There is no burn-in.
+
+\textbf{Correlated $\mathrm{ARMA}(2,1)$.} Each realization draws $\rho\sim U[0.96,0.99)$, $\omega\sim U[0.05,0.25)$, and $\theta\sim U[0.3,0.8)$, and sets
+\begin{equation}
+\label{eq:S7}
+\phi_{1}=2\rho\cos\omega,\qquad\phi_{2}=-\rho^{2}.
+\end{equation}
+With $\sigma=1$ and initial conditions $x_{-1}=x_{-2}=\eta_{-1}=0$, the process obeys
+\begin{equation}
+\label{eq:S8}
+x_{t}=\phi_{1}x_{t-1}+\phi_{2}x_{t-2}+\eta_{t}+\theta\eta_{t-1},\qquad\eta_{t}\sim\mathcal{N}(0,\sigma^{2}).
+\end{equation}
+The first $T$ samples are discarded, where $T$ is an integer drawn uniformly from $[800,1600)$. Any parameter draw violating stationarity ($\lvert\phi_{2}\rvert\ge 1$, $\phi_{1}+\phi_{2}\ge 1$, or $\phi_{2}-\phi_{1}\ge 1$) is rejected.
+
+\textbf{Quasiperiodic motion.} For $t=0,\dots,N-1$, with $A_{1}=1$, $A_{2}=A_{1}U$ for $U\sim U[0.85,1.15)$, independent phases $\varphi_{1},\varphi_{2}\sim U[0,2\pi)$, base frequency $f_{1}\sim U[0.018,0.022)$, golden-ratio jitter $\delta\sim U[-0.05,0.05)$, and $f_{2}=f_{1}/(\phi(1+\delta))$ where $\phi=(1+\sqrt{5})/2$,
+\begin{equation}
+\label{eq:S9}
+x_{t}=A_{1}\sin(2\pi f_{1}t+\varphi_{1})+A_{2}\sin(2\pi f_{2}t+\varphi_{2}).
+\end{equation}
+There is no burn-in.
+
+\textbf{Lorenz flow.} The observed series is the $x$-component of
+\begin{equation}
+\label{eq:S10}
+\dot{x}=\sigma(y-x),\qquad\dot{y}=x(\rho-z)-y,\qquad\dot{z}=xy-\beta z,
+\end{equation}
+with $\sigma\sim U[9.5,10.5)$, $\rho\sim U[27.0,29.0)$, and fixed $\beta=8/3$. Integration uses classical fourth-order Runge--Kutta (RK4) with step size $\Delta t=0.02$, where each update takes $(\Delta t/6)(k_{1}+2k_{2}+2k_{3}+k_{4})$ with standard midpoint stages. The initial state is $(1,1,1)$ plus three independent $\mathcal{N}(0,0.5^{2})$ perturbations. The first 1000 steps are discarded as transient burn-in.
+
+\textbf{R\"ossler flow.} The observed series is the $x$-component of
+\begin{equation}
+\label{eq:S11}
+\dot{x}=-y-z,\qquad\dot{y}=x+ay,\qquad\dot{z}=b+z(x-c),
+\end{equation}
+with $a\sim U[0.18,0.22)$, $b\sim U[0.18,0.22)$, and $c\sim U[5.5,5.9)$. Integration uses the same RK4 scheme and 1000-step burn-in as the Lorenz system, with step size $\Delta t=0.05$. The initial state is $(1,1,1)$ plus independent $\mathcal{N}(0,0.5^{2})$ perturbations. If any state becomes non-finite or its maximum absolute coordinate exceeds $10^{6}$, the same parameters are re-integrated from the unperturbed initial state $(1,1,1)$.
+
+\textbf{H\'enon map.} The observed coordinate is $x$ in
+\begin{equation}
+\label{eq:S12}
+x_{n+1}=1-ax_{n}^{2}+y_{n},\qquad y_{n+1}=bx_{n},
+\end{equation}
+with $a\sim U[1.38,1.41)$ and fixed $b=0.3$. The initial condition is $(0,0)$ plus independent $\mathcal{N}(0,0.1^{2})$ perturbations. Any trajectory reaching a non-finite coordinate or an absolute coordinate exceeding $5$ is restarted from $(0,0)$ at the same parameter $a$. The burn-in is 500 iterations.
+
+\textbf{Logistic maps.} Both logistic regimes iterate
+\begin{equation}
+\label{eq:S13}
+x_{n+1}=rx_{n}(1-x_{n}).
+\end{equation}
+The full-chaos regime fixes $r=4$ and draws $x_{0}\sim U[0.05,0.95)$, replacing any draw outside $(0,1)$ or equal to $\{0,0.5,1\}$ with $0.1$. Its burn-in is an integer drawn uniformly from $[500,1500)$.
+
+The weak-chaos regime draws candidate pairs $(r,x_{0})$ with $r\sim U[3.58,3.65)$ and the same initial-condition law across at most 24 attempts. A candidate is accepted only if a probe orbit of 2000 samples, evaluated after discarding a 200-step transient, remains strictly inside $(0,1)$ and exhibits a positive finite-time Lyapunov exponent
+\begin{equation}
+\label{eq:S14}
+\lambda=\frac{1}{2000}\sum_{n=1}^{2000}\ln\max\!\left(\lvert r-2rx_{n}\rvert,\,10^{-15}\right).
+\end{equation}
+If all 24 attempts fail, the generator falls back to $r=3.60$ and $x_{0}=0.1$. The retained burn-in is again an integer drawn uniformly from $[500,1500)$.
+
+\textbf{Regime switching.} Two child series---a quasiperiodic trajectory $q$ and a chaotic trajectory $u$---are generated at the parent length $N$ from independent seeds drawn uniformly from $\{0,\dots,2^{31}-2\}$. The chaotic child is selected with equal probability between Lorenz and R\"ossler flows, using their standard 1000-step burn-in. Both child series are centered and normalized by their population standard deviation (applying centering alone if the standard deviation is below $10^{-12}$). The change-point index $c$ is drawn uniformly from the integers $\{\lfloor 0.35N\rfloor,\dots,\lfloor 0.65N\rfloor\}$ after clipping the upper endpoint to $\{0,\dots,N-1\}$.
+
+With equal probability ($0.5$, selecting the abrupt branch when an independent $U[0,1)$ draw is strictly less than $0.5$), the transition is abrupt,
+\begin{equation}
+\label{eq:S15}
+y_{t}=q_{t}\quad\text{for }t<c,\qquad y_{t}=u_{t}\quad\text{for }t\ge c,
+\end{equation}
+or smooth. The smooth transition window has width $W=\min(N,\max(8,\mathrm{round}(0.04\,N)))$ ($W=60$ samples at $N=1500$), starting at $t_{0}=\max(0,c-\lfloor W/2\rfloor)$ and ending at $t_{1}=\min(N,t_{0}+W)$. Across the $W_{\mathrm{eff}}=t_{1}-t_{0}$ samples inside this window,
+\begin{equation}
+\label{eq:S16}
+\alpha_{k}=\frac{1}{2}-\frac{1}{2}\cos\!\left(\frac{\pi k}{W_{\mathrm{eff}}-1}\right),\qquad y_{t_{0}+k}=(1-\alpha_{k})q_{t_{0}+k}+\alpha_{k}u_{t_{0}+k},
+\end{equation}
+for $k=0,\dots,W_{\mathrm{eff}}-1$. Samples strictly before $t_{0}$ remain quasiperiodic and samples at and after $t_{1}$ follow the chaotic child. If $t_{1}\le t_{0}$, the realization defaults to the abrupt join.
+
+
+\begin{table}
+\centering
+\caption{Primary evaluation cell and auxiliary operating conditions used across the audit blocks. $\mathrm{SNR}=\infty$ denotes uncorrupted trajectories with no observational noise added.}
+\label{tab:S1}
+\vspace{0.35em}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{2.15cm} c c Y@{}}
+\toprule
+Cell & $N$ & $\mathrm{SNR}$ & $R$ & Regimes & Audit Blocks and Role \\
+\midrule
+Primary evaluation cell & $1500$ & $20\,\mathrm{dB}$ & $20$ & $12$ & RQ1 supervised classification and RQ2 information-theoretic, Shapley, and cost--accuracy analyses, all anchored on this noisy panel \\
+\rowsep
+Clean geometry panel & $1500$ & $\infty$ & $30$ & $12$ & Uncorrupted reference ensemble for unsupervised geometric characterization (Silhouette, Fisher, and degree--cohesion probes; Fig.~S3); the RQ1 difficulty sweep additionally evaluates a separate clean $N=1500$ grid point at $R=20$ \\
+\rowsep
+Difficulty-grid reference & $500$ & $20\,\mathrm{dB}$ & $20$ & $12$ & Desaturated operating point on the RQ1 difficulty curve,\newline $N\in\{250,500,750,1000,1500\}$\newline $\times\,\mathrm{SNR}\in\{\infty,20,10\}\,\mathrm{dB}$ \\
+\rowsep
+Surrogate and irreversibility cell & $1500$ & $20\,\mathrm{dB}$ & $20$ & $7$ & RQ3 surrogate classification and dHVG irreversibility on the seven stationary or autonomous regimes \\
+\rowsep
+Clean invariance baseline & $1500$ & $\infty$ & $20$ & $12$ & RQ4 invariance audit; the $10\,\mathrm{dB}$ additive-noise stress test is applied as one of the six controlled perturbations directly to uncorrupted trajectories \\
+\rowsep
+Phase-map landscape & $\{500,$ $1000,$ $1500\}$ & $\{\infty,$ $20,$ $10,$ $0\}\,\mathrm{dB}$ & $20$ & $8$ & RQ5 operational $N\times\mathrm{SNR}$ phase maps, topological-versus-spectral ablation, and algebraic-disconnection diagnostics \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+
+The 12-regime evaluation cells span the complete desaturated catalog: white noise, antipersistent fBm, Brownian motion, persistent fBm, correlated ARMA, quasiperiodic, Lorenz flow, R\"ossler flow, H\'enon map, weak logistic map, full logistic map, and regime switching. The eight-regime phase-map subset comprises white noise, Brownian motion, correlated ARMA, quasiperiodic, Lorenz flow, R\"ossler flow, full logistic map, and regime switching.
+
+The surrogate and irreversibility cell of Table~\ref{tab:S1} ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$) covers the seven stationary or autonomous regimes---white noise, correlated ARMA, quasiperiodic, Lorenz flow, R\"ossler flow, H\'enon map, and full logistic map---and appends the directed horizontal visibility graph (dHVG) to the eight base mappings.
+
+
+\begin{table}
+\centering
+\caption{Parametric definitions of the six controlled signal perturbations evaluated in the empirical invariance audit (RQ4). Time $t$ indexes the stored samples, and $\sigma_{x}$ denotes the empirical population standard deviation of the clean trajectory.}
+\label{tab:S2}
+\vspace{0.35em}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm} Y >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+Transform & Definition & Fixed Parameters \\
+\midrule
+Positive affine scaling & $y_{t}=ax_{t}+b$ & $a=3.5$, $b=10$ \\
+\rowsep
+Monotone warping & $z_{t}=(x_{t}-\bar{x})/\sigma_{x}$, then $y_{t}=\sinh(1.5\,z_{t})$. If $\sigma_{x}<10^{-15}$, $z_{t}=x_{t}-\bar{x}$ & Coefficient $1.5$ \\
+\rowsep
+Impulsive outliers & $n_{s}=\min(N,\max(1,\mathrm{round}(0.02\,N)))$ distinct indices receive $\pm 6\sigma_{x}$. If $\sigma_{x}<10^{-15}$, spike scale defaults to $1$ & Rate $0.02$, magnitude $6$ \\
+\rowsep
+Quantization & Uniform bins on $[\min x,\max x]$: bin index $\lfloor N_{q}(x_{t}-\min x)/(\max x-\min x)\rfloor$, clipped to $\{0,\dots,N_{q}-1\}$, then replaced by the bin center. Constant series are returned unchanged & $N_{q}=8$ levels \\
+\rowsep
+Decimation + interp. & Retain every second sample, then linearly interpolate over normalized time $[0,1]$ back to length $N$. Pure decimation, which stops at length $N/2$, is Table~\ref{tab:S12} & Factor $2$ \\
+\rowsep
+Additive white noise & Eq.~\eqref{eq:S2} evaluated at the perturbation $\mathrm{SNR}$ & $10\,\mathrm{dB}$ \\
+\bottomrule
+\end{tabularx}
+}
+\par\smallskip
+{\raggedright\footnotesize Stochastic perturbations draw independent streams seeded by $s_{\mathrm{tr}}(d,r)=s(d,r)+10000\,o(\tau)+r$, using transform offsets $o(\tau)=0$ (positive affine scaling), $11$ (monotone warping), $23$ (impulsive outliers), $37$ (quantization), $53$ (decimation with interpolation), and $71$ (additive white noise at $10\,\mathrm{dB}$). Positive affine scaling, monotone warping, quantization, and decimation with interpolation are purely deterministic and consume no random numbers.\par}
+\end{table}
+
+
+
+
+\FloatBarrier
+\section{Canonical TS2G Mappings and Information-Theoretic Formulations}
+\label{sec:S2}
+Sample indices in Section~S1 run over $t=0,\dots,N-1$. Throughout this section, graph constructions number those samples as $t_{i}=i\in\{1,\dots,N\}$, so graph index $i$ corresponds to the Section~S1 time $t=i-1$.
+
+\textbf{Canonical TS2G Mappings.} Let $x=(x_{1},\dots,x_{N})^{\top}\in\mathbb{R}^{N}$ denote an observed univariate time series, $A\in\{0,1\}^{n\times n}$ a binary adjacency matrix, and $W\in\mathbb{R}_{\ge 0}^{n\times n}$ a weighted adjacency matrix on $n$ nodes.
+
+\emph{Visibility Family.} Associating each sample index $t_{i}=i\in\{1,\dots,N\}$ with a node ($n=N$), the Natural Visibility Graph (NVG) \cite{lacasa2008from} assigns an undirected edge ($A_{ij}^{(\mathrm{NVG})}=A_{ji}^{(\mathrm{NVG})}=1$) between $t_{i}<t_{j}$ if and only if every intermediate point lies strictly below the straight line connecting $(t_{i},x_{i})$ and $(t_{j},x_{j})$:
+\begin{equation}
+\label{eq:S17}
+A_{ij}^{(\mathrm{NVG})}=1\iff x_{k}<x_{j}+(x_{i}-x_{j})\,\frac{t_{j}-t_{k}}{t_{j}-t_{i}},\qquad\forall\,t_{i}<t_{k}<t_{j}.
+\end{equation}
+The Horizontal Visibility Graph (HVG) \cite{luque2009horizontal} replaces geometric convexity with an ordinal horizontal line-of-sight criterion ($A_{ji}^{(\mathrm{HVG})}=A_{ij}^{(\mathrm{HVG})}$):
+\begin{equation}
+\label{eq:S18}
+A_{ij}^{(\mathrm{HVG})}=1\iff x_{k}<\min(x_{i},x_{j}),\qquad\forall\,t_{i}<t_{k}<t_{j}.
+\end{equation}
+
+\emph{Proximity Family.} Phase-space reconstruction via Takens time-delay embedding \cite{takens1981detecting} forms $n=N-(m-1)\tau$ state vectors (with fixed embedding dimension $m=3$ and delay $\tau=1$):
+\begin{equation}
+\label{eq:S19}
+\mathbf{v}_{t}=\bigl(x_{t},\,x_{t+\tau},\,\dots,\,x_{t+(m-1)\tau}\bigr)\in\mathbb{R}^{m},\qquad t=1,\dots,n.
+\end{equation}
+Enforcing a Theiler exclusion window of width $w=5$ \cite{theiler1986spurious}, the Recurrence Network (RN) \cite{donner2010recurrence} connects state pairs at Euclidean distance at most $\varepsilon_{\mathrm{RN}}$. That threshold is the 5th percentile of the unordered pairs $i<j$ with $\lvert i-j\rvert>w$; pairs inside the Theiler window are excluded both from the percentile and from the edge set:
+\begin{equation}
+\label{eq:S20}
+A_{ij}^{(\mathrm{RN})}=\Theta\!\left(\varepsilon_{\mathrm{RN}}-\lVert\mathbf{v}_{i}-\mathbf{v}_{j}\rVert_{2}\right)\,\mathbb{I}(\lvert i-j\rvert>w),
+\end{equation}
+where $\Theta(\cdot)$ is the Heaviside step function ($\Theta(u)=1$ for $u\ge 0$ and $0$ otherwise) and $\lVert\cdot\rVert_{2}$ denotes the Euclidean $\ell_{2}$ norm. The $k$-Nearest Neighbor (kNN) graph \cite{xu2008superfamily} links each embedded state to its set $\mathcal{N}_{k}(i)$ of $k=5$ nearest neighbors satisfying $\lvert i-j\rvert>w$ via symmetrized union:
+\begin{equation}
+\label{eq:S21}
+A_{ij}^{(\mathrm{kNN})}=\mathbb{I}\!\left(j\in\mathcal{N}_{k}(i)\lor i\in\mathcal{N}_{k}(j)\right).
+\end{equation}
+
+\emph{Transition Family.} The State Transition Network (STN) \cite{campanharo2011duality} partitions sample amplitudes into $M=10$ empirical quantile bins, assigning each $x_{t}$ a discrete state $q_{t}\in\{1,\dots,M\}$ ($n=M$) with weighted directed adjacency matrix
+\begin{equation}
+\label{eq:S22}
+W_{ab}^{(\mathrm{STN})}=\sum_{t=1}^{N-1}\mathbb{I}(q_{t}=a\land q_{t+1}=b),\qquad a,b\in\{1,\dots,M\}.
+\end{equation}
+The Ordinal Partition Network (OPN) \cite{bandt2002permutation, small2013ordinal} maps each delay vector $\mathbf{v}_{t}$ of order $m=4$ and lag $\tau=1$ ($t=1,\dots,n_{\mathrm{op}}$, where $n_{\mathrm{op}}=N-(m-1)\tau$) onto its Bandt--Pompe rank permutation $\pi_{t}\in\mathcal{S}_{m}$, producing a weighted directed graph on the $n\le m!=24$ observed ordinal states:
+\begin{equation}
+\label{eq:S23}
+W_{\alpha\beta}^{(\mathrm{OPN})}=\sum_{t=1}^{n_{\mathrm{op}}-1}\mathbb{I}(\pi_{t}=\alpha\land\pi_{t+1}=\beta),\qquad\alpha,\beta\in\mathcal{S}_{m}.
+\end{equation}
+
+\emph{Similarity Family.} Segmenting the series into $W=\lfloor N/L\rfloor$ non-overlapping windows $S_{u}=(x_{(u-1)L+1},\allowbreak\dots,x_{uL})\in\mathbb{R}^{L}$ ($u=1,\dots,W$) of fixed width $L=20$ ($n=W$), the Correlation network \cite{yang2008complex} ($\theta_{c}=0.75$) and the Segment network are defined by a Pearson threshold and by $\varepsilon_{\mathrm{Seg}}$, the 20th percentile of the unordered window distances $d(S_{u},S_{v})=\lVert S_{u}-S_{v}\rVert_{2}$ on $u<v$ (each distinct pair once):
+\begin{equation}
+\label{eq:S24}
+A_{uv}^{(\mathrm{Corr})}=\mathbb{I}(r_{uv}>\theta_{c})\,\mathbb{I}(u\neq v),\qquad A_{uv}^{(\mathrm{Seg})}=\mathbb{I}\!\left(d(S_{u},S_{v})\le\varepsilon_{\mathrm{Seg}}\right)\,\mathbb{I}(u\neq v),
+\end{equation}
+where $r_{uv}$ denotes the pairwise Pearson correlation coefficient between windows $S_{u}$ and $S_{v}$.
+
+\textbf{Information-Theoretic and Cooperative Game-Theoretic Formulations.} For two TS2G family descriptor sets $X_{i}$ and $X_{j}$ and regime label $Y$, pairwise \emph{Partial Information Decomposition} (PID) \cite{williams2010nonnegative} decomposes joint mutual information into redundancy $R$, unique atoms $U$, and synergy $S$:
+\begin{equation}
+\label{eq:S25}
+I(X_{i},X_{j};Y)=R(X_{i},X_{j};Y)+U(X_{i}\setminus X_{j};Y)+U(X_{j}\setminus X_{i};Y)+S(X_{i},X_{j};Y).
+\end{equation}
+Under the closed-form \emph{Minimum Mutual Information} (MMI) estimator \cite{barrett2015exploration}, redundancy is given by
+\begin{equation}
+\label{eq:S26}
+R_{\mathrm{MMI}}(X_{i},X_{j};Y)=\min\!\bigl\{I(X_{i};Y),\,I(X_{j};Y)\bigr\}.
+\end{equation}
+For the $d=4$ family representations $\mathbf{X}=(X_{1},\dots,X_{d})$ with complementary subsets $\mathbf{X}_{-i}$, higher-order multivariate \emph{O-information} \cite{rosas2019quantifying} is defined via differential entropy $H(\cdot)$ as
+\begin{equation}
+\label{eq:S27}
+\Omega(\mathbf{X})=(d-2)H(\mathbf{X})+\sum_{i=1}^{d}\Bigl[H(X_{i})-H(\mathbf{X}_{-i})\Bigr].
+\end{equation}
+Finally, over the grand family set $\mathcal{N}$ ($\lvert\mathcal{N}\rvert=4$) with coalition value function $v(S)=\mathrm{Macro\text{-}F1}(S)$, exact \emph{Shapley values} \cite{shapley1953value} and pairwise \emph{Shapley Interaction Indices} \cite{grabisch1999axiomatic} are given respectively by
+\begin{equation}
+\label{eq:S28}
+\phi_{i}(v)=\sum_{S\subseteq\mathcal{N}\setminus\{i\}}\frac{\lvert S\rvert!\,(\lvert\mathcal{N}\rvert-\lvert S\rvert-1)!}{\lvert\mathcal{N}\rvert!}\Bigl[v(S\cup\{i\})-v(S)\Bigr],
+\end{equation}
+\begin{equation}
+\label{eq:S29}
+\mathrm{SII}_{ij}(v)=\sum_{S\subseteq\mathcal{N}\setminus\{i,j\}}\frac{\lvert S\rvert!\,(\lvert\mathcal{N}\rvert-\lvert S\rvert-2)!}{(\lvert\mathcal{N}\rvert-1)!}\Bigl[v(S\cup\{i,j\})-v(S\cup\{i\})-v(S\cup\{j\})+v(S)\Bigr].
+\end{equation}
+
+\FloatBarrier
+\section{Numerical Details of Audit Protocols (RQ1--RQ5)}
+\label{sec:S3}
+
+\subsection*{Regularized Gaussian O-information}
+Each family representation enters $\Omega(\mathbf{X})$ (Eq.~\eqref{eq:S27}) as the scalar leading principal-component score of that family, computed once on the full evaluation panel. Columns with a non-finite standard deviation, or with standard deviation $\le 10^{-8}$, are discarded; retained columns are centered and scaled by their column standard deviations and projected onto the first right singular vector. For a scope of $n$ samples the Gaussian covariance is the symmetrized unbiased sample covariance. Let $\sigma_{\lambda}$ denote the mean nonnegative eigenvalue of that covariance, floored at $10^{-12}$. If the smallest eigenvalue exceeds $10^{-10}\,\sigma_{\lambda}$, the unregularized covariance is kept and the Wishart log-determinant bias correction is subtracted when $n-1-(d-1)\ge 2$. Otherwise a relative ridge of $10^{-3}\,\sigma_{\lambda}$ is added to the diagonal and the Wishart correction is omitted; if the resulting log-determinant is still nonpositive, a further diagonal shift of that ridge plus $10^{-8}$ is applied. Bootstrap intervals use $B=1000$ row resamples of the same PC1 scores. Permutation tests use 1000 independent column-wise shuffles, with two-sided empirical $p$-values $p=(1+\#\{\lvert\Omega_{\mathrm{null}}\rvert\ge\lvert\Omega_{\mathrm{obs}}\rvert\})/1001$, then one Holm--Bonferroni correction \cite{holm1979simple} across the global, macro-group, and regime scopes.
+
+\subsection*{IAAFT spectral convergence}
+The relative spectral amplitude error monitored by IAAFT \cite{schreiber1996improved} is
+\begin{equation}
+\label{eq:S30}
+\varepsilon_{\mathrm{spec}}(y)=\frac{\lVert\,\lvert\mathrm{rFFT}(y)\rvert-\lvert\mathrm{rFFT}(x)\rvert\,\rVert_{2}}{\lVert\,\lvert\mathrm{rFFT}(x)\rvert\,\rVert_{2}+10^{-15}}.
+\end{equation}
+Convergence may stop only after 10 iterations, and only when $\varepsilon_{\mathrm{spec}}<10^{-6}$ or the absolute change in $\varepsilon_{\mathrm{spec}}$ falls below $10^{-6}$. The iteration count is capped at 250.
+
+\subsection*{Normalized descriptor drift}
+For each retained descriptor $j$, $\sigma_{j}$ is the population standard deviation of the clean panel (divisor $n$). Any descriptor with $\sigma_{j}<10^{-12}$ is omitted. The reported drift is
+\begin{equation}
+\label{eq:S31}
+e=\mathrm{median}_{s}\Bigl(\mathrm{median}_{j}\,\lvert x^{\mathrm{pert}}_{s,j}-x^{\mathrm{clean}}_{s,j}\rvert/\sigma_{j}\Bigr).
+\end{equation}
+
+
+\subsection*{Pairwise Fisher ratio}
+For two regimes $a$ and $b$ on a standardized descriptor view with $p$ coordinates, the pairwise Fisher ratio used in Fig.~S3(a) is the squared Euclidean separation of the class centroids divided by the sum of the two mean per-descriptor sample variances (divisor $n_{c}-1$ within each class):
+\begin{equation}
+\label{eq:S32}
+F_{ab}=\frac{\lVert\mu_{a}-\mu_{b}\rVert_{2}^{2}}{\bar{v}_{a}+\bar{v}_{b}},\qquad\bar{v}_{c}=\frac{1}{p}\sum_{j=1}^{p}\mathrm{Var}_{j}(c).
+\end{equation}
+The numerator sums squared centroid displacements over $p$ descriptors while each $\bar{v}_{c}$ averages per-descriptor variances, so $F_{ab}$ scales with $p$.
+
+\subsection*{Symmetric mutual confusion}
+The symmetric mutual confusion rate plotted in Fig.~S5(a) is
+\begin{equation}
+\label{eq:S33}
+c_{ab}=\frac{1}{2}\bigl(C_{a\rightarrow b}+C_{b\rightarrow a}\bigr),
+\end{equation}
+where $C_{a\rightarrow b}$ is the row-normalized recall that true regime $a$ is predicted as regime $b$.
+
+\subsection*{Quasiperiodic leakage and the RQ3 finite-sample controls}
+The quasiperiodic generator (Eq.~\eqref{eq:S9}) is a linear superposition of two incommensurate tones. Its amplitude, phase, and frequency draws do not depend on the requested length, so a length-$2N$ series agrees with the length-$N$ series on the first $N$ samples, while $f_{1}$ and $f_{2}$ are not constrained to the DFT grid. The DFT-bin control keeps $A_{1}$, $A_{2}$, $\varphi_{1}$, and $\varphi_{2}$ and replaces $(f_{1},f_{2})$ by $(k_{1}/N,k_{2}/N)$, where $k=\mathrm{round}(fN)$ uses half-to-even rounding. If the two integers collide, $k_{2}$ moves one bin toward the pre-round value $f_{2}N$. The endpoint control is applied to the clean length-$2N$ series, before observational noise. With forward differences $\Delta x_{t}=x_{t+1}-x_{t}$ and population variances of that clean series,
+\begin{equation}
+\label{eq:S34}
+J(t_{0})=\frac{(x_{t_{0}+N}-x_{t_{0}})^{2}}{\mathrm{Var}(x)}+\frac{(\Delta x_{t_{0}+N}-\Delta x_{t_{0}})^{2}}{\mathrm{Var}(\Delta x)},
+\end{equation}
+$t_{0}\in\{0,\dots,N-2\}$ minimizes $J$, ties take the smallest index, and the tested crop is $x_{t_{0}},\dots,x_{t_{0}+N-1}$. Both variants then receive the observational-noise stream of the canonical quasiperiodic series (Eq.~\eqref{eq:S2}), scaled by the variance of the series actually observed so that the tested signal-to-noise ratio is $20\,\mathrm{dB}$.
+
+The Macro-F1 headroom of each family is $1-\mathrm{F1}_{\mathrm{iaaft}}$ from the unrounded decomposition behind Table~6, and the fraction $\Delta_{\mathrm{NL}}/(1-\mathrm{F1}_{\mathrm{iaaft}})$ is retained when it is negative. The off-ceiling score repeats main-text Eqs.~(6)--(7) with $v=-\mathrm{LogLoss}_{\mathrm{OOF}}$, the mean over the five stratified folds of the negated multiclass log loss. Probabilities are passed through the same non-finite replacement, clipping to $[10^{-15},1]$, row renormalization, and natural logarithm as Table~S5. The right-tailed paired permutation is $p_{\mathrm{right}}=(1+\#\{T_{b}\ge T_{\mathrm{obs}}\})/(B+1)$ with $B=500$. Every replicate calls \texttt{StratifiedKFold(5, shuffle=True, random\_state=42).split}$(X,y_{\mathrm{perm}})$ after swapping the Original and IAAFT labels inside each realization. The forest inside that loop is the canonical random forest (300 trees, unlimited depth, balanced-subsample weights, seed 42) fit serially; its fold AUROC matches the standard scikit-learn forest to within $10^{-9}$. The pair-grouped split places both members of realization $r$ in the same fold. These controls are Table~\ref{tab:S9} and Fig.~\ref{fig:S11}; they do not replace the $R=20$ cells of Table~6.
+
+\subsection*{BROJA finite-sample controls}
+The published one-versus-rest source $X_{-i}$ is not the concatenation of the other three families and not the product of their 3-bin codes. Family PC1 scores are fit once on the full panel (Mode~A). $X_{i}$ is the named family's PC1. $X_{-i}$ is the leading component of the $n\times 3$ block of the other three family PC1 scores. Both scores are then cut into three equiprobable quantiles, with the cuts re-estimated inside the scope being decomposed. The joint alphabet is $3\times 3\times 12=108$ cells, the same size as a global pair. The second PCA is why $I(X_{i},X_{-i};Y)$ can fall below an uncompressed pair.
+
+The permutation null shuffles the regime label $Y$ and freezes the quantile codes and the occupied support of each table. For each atom $a\in\{I,R,U_{i},U_{j},S\}$, and for $S/I$ when $I>0$ (the ratio is undefined at $I=0$), the right-tailed probability is $p_{\mathrm{right}}=(1+\#\{a_{b}\ge a_{\mathrm{obs}}\})/(B+1)$ with $B=500$. Holm correction is applied inside each block: the six global pairs, the six pairs of one macro-group, or the four one-versus-rest rows. A pair is read as synergistic only when both $I$ and $S$, in bits, exceed the null $95$th percentile and have $p_{\mathrm{holm}}<0.05$ at $R=20$ and at $R=60$. The permutation seed is $91337421+100003\,r+t$, with replica index $r$ and task index $t$. Generator and noise seeds remain Eqs.~\eqref{eq:S1}--\eqref{eq:S2}.
+
+In a $9\times 2$ table the joint distribution has eight free cells and the two margins have two each. The plug-in excess $(8-2-2)/(2n\ln 2)$ equals $0.072$ bits at $n=40$ and one third of that at $n=120$. Because the quantile design fixes the marginal entropies, that excess lands in synergy. The empirical null mean of $S$ is about $0.12$ bits at $n=40$ and about $0.03$ bits at $n=120$, so a large $S/I$ is the expected shape of a null $9\times 2$ table.
+
+The $R=60$ panel reuses the seven regimes stored in the RQ3 original-series cache and extracts the other five regimes under the same seeds, writing only under the RQ2 control directory. The $105$ columns active at $R=20$ are kept; none of them failed the variance screen at $R=60$. PC1 is refit on that panel and the quantile cuts are refit per scope. The primary manuscript cell remains $R=20$.
+
+Replacing the second PC1 by the product of the three complementary 3-bin codes yields $27$ rest states and up to $972$ joint cells. At $R=20$ the observed support is $65$ and the four-family joint information is $2.530$ bits. Table~\ref{tab:S10}, Panel~D, recomputes every atom at $B=100$ on that product (product seed $7000$; permutation stream seeded from $91337421$). Observed $U_i$ matches the archived record to $10^{-6}$. Proximity ($0.372$), Similarity ($0.332$), and Visibility ($0.079$) clear Holm ($p_{\mathrm{holm}}=0.040$). Transition ($U_i=0.013$, null $0.0085$, q95 $0.020$, $p_{\mathrm{holm}}=0.178$) does not. Synergy lies below its null on every family. This panel does not replace the PC1 one-versus-rest band. The earlier sweep that fixed the mutual-information null at $B=500$ (Visibility null mean $0.864$ bits) logged $34068$ cone-solver calls: none failed to converge, and $20$ results were lifted to the certified lower bound.
+
+\subsection*{Average mutual information and the paired out-of-fold bootstrap}
+Table~\ref{tab:S11} takes $\tau_{\mathrm{AMI}}$ from the average mutual information of the clean fine series. For a clean record $x$ and lag $\tau\ge 1$, the joint histogram of $(x_{t},x_{t+\tau})$ uses $16$ equal-width bins on each margin. The mutual information, in bits, is $\sum p_{ij}\log_{2}(p_{ij}/(p_{i}p_{j}))$ over bins with positive joint mass. That curve is averaged over the $R=20$ clean realizations of length $N=1500$, and $\tau_{\mathrm{AMI}}$ is the first strict local minimum of the mean (lag $9$ on Lorenz and lag $25$ on R\"ossler). The paired intervals of Table~\ref{tab:S5}, Panel~B, are a separate bootstrap. The sixteen coalitions are fit once by stratified $5$-fold cross-validation (seed $42$). Each of $B=1000$ replicates draws $R=20$ trajectory indices with replacement inside each of the $12$ regimes, reuses that index set on every coalition, and stores the central $95\%$ percentile interval of the resulting $\mathrm{SII}_{ij}$. Tables~\ref{tab:S11}--\ref{tab:S13} are the stride, pure-decimation, and idle-time controls cited with that bootstrap.
+
+\FloatBarrier
+\section{Computational Environment and Determinism Guarantees}
+\label{sec:S4}
+All simulations, graph constructions, descriptor extractions, and statistical audits were executed using the custom audit software suite (version 0.5.0, specifying Python~$\ge 3.10$) running under CPython 3.12.3 compiled with GCC 14.2.0. The verified scientific software stack comprised NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.1, scikit-learn 1.9.1, NetworkX 3.7, Matplotlib 3.11.2, Plotly 7.2.0, PyYAML 6.0.4, Jinja2 3.1.6, ts2vg 1.2.5, joblib 1.6.0, threadpoolctl 3.8.0, dit 2.4, and ECOS 2.0.14; CVXOPT was not installed in the execution environment. BROJA partial information decomposition was evaluated via dit's \texttt{PID\_BROJA} implementation (\texttt{dit.pid.measures.ibroja}) \cite{bertschinger2014quantifying} with \texttt{method="auto"}, noting transparently that the automatic backend selector does not log which internal convex solver backend is invoked at runtime.
+
+Every stochastic stream---spanning synthetic trajectory generation, observational noise injection, surrogate synthesis, and controlled signal perturbations---was instantiated via NumPy's \texttt{default\_rng} generator backed by the PCG64 bit generator. The master audit seed is 42. Realization seeds follow Eq.~\eqref{eq:S1}, additive noise streams follow the offset formula under Eq.~\eqref{eq:S2}, and perturbation streams follow the offsets in the note to Table~\ref{tab:S2}. Surrogate synthesis uses the same realization-seed stride with offsets 0 (original), 17 (shuffled), 29 (Fourier transform), and 41 (IAAFT), added to the realization seed prior to the final $+r$ term. For O-information uncertainty quantification, resampling anchors on base seed 0: bootstrap draws are seeded by 0 plus a scope-specific offset, and permutation tests by 50000 plus the same scope offset, where offsets are 0 for the global panel, $1000$, $2000$, $\dots$ for the dynamic macro-groups, and $10000+100$, $10000+200$, $\dots$ for individual regimes. All bootstrap confidence intervals are computed as two-sided percentile intervals at the $95\%$ level ($0.95$).
+
+To prevent low-level thread oversubscription during multi-cell sweeps, both the RQ1 difficulty sweep and the RQ5 $N\times\mathrm{SNR}$ phase-map sweep constrain linear-algebra threading by setting \texttt{OMP\_NUM\_THREADS}, \texttt{OPENBLAS\_NUM\_THREADS}, \texttt{MKL\_NUM\_THREADS}, and \texttt{NUMEXPR\_NUM\_THREADS} to 1 whenever those environment variables are unset; the surrogate and invariance pipelines do not apply this override. Because ensemble feature extraction derives an isolated seed per realization, extracted descriptor matrices are strictly invariant to worker count between serial execution (one worker) and parallel execution (default worker count $\max(1,N_{\mathrm{CPU}}-1)$). For Laplacian spectral extraction, extremal eigenvalues are computed via SciPy's dense symmetric routine (\texttt{eigh}) for $n\le 250$ and its sparse Lanczos solver (\texttt{eigsh}) for $n>250$.
+
+Across all supervised audit blocks, 5-fold stratified cross-validation uses shuffled partitions generated under fixed seed 42, and both classifiers share identical fold splits and internal random seed 42. The Random Forest (RF) classifier \cite{breiman2001random} is configured with 300 trees, balanced subsample class weighting, Gini impurity splitting, unrestricted tree depth, and $\sqrt{p}$ feature subsampling per split; within supervised modeling, the primary RF rescoring path executes single-threaded (\texttt{n\_jobs=1}), whereas standard classifier instantiation otherwise utilizes all available CPU cores (\texttt{n\_jobs=-1}). The multinomial L2-regularized Logistic Regression (LR) classifier is optimized via L-BFGS with a maximum of 4000 iterations, inverse regularization strength $C=1.0$, and a pure L2 penalty.
+
+\FloatBarrier
+
+
+\FloatBarrier
+\section{Supplementary Result Tables}
+\label{sec:S5}
+Tables~\ref{tab:S3}--\ref{tab:S13} report the numeric results cited from the main text, in that order: probabilistic calibration of the full classifier (RQ1), pairwise partial-information atoms (RQ2), the RQ2 sensitivity and control diagnostics including the paired out-of-fold Shapley intervals, the method-resolved invariance matrix (RQ4), the complete $N\times\mathrm{SNR}$ phase tables, including method-resolved algebraic disconnection (RQ5), the cardinality-matched causal controls (RQ5), the surrogate leakage, off-ceiling, and finite-sample controls (RQ3), the BROJA permutation null with the $R=60$ replica and the $27$-state rest (RQ2), the sampling-stride control on Lorenz and R\"ossler (RQ3), pure decimation versus decimation with interpolation (RQ4), and the idle-CPU construction-versus-descriptor timing split (RQ2).
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Probabilistic calibration of the full 105-descriptor classifier at the primary evaluation cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$): Expected Calibration Error, multinomial log-loss, multi-class Brier score, and mean top-two probability margin for Random Forest and L2-regularized logistic regression. Cited from main-text Section~4.1.}
+\label{tab:S3}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}%
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r r r r@{}}
+\toprule
+Classifier & ECE & Log-loss & Brier score & Top-two margin \\
+\midrule
+Random Forest & $0.098$ & $0.247$ & $0.119$ & $0.727$ \\
+Logistic regression & $0.042$ & $0.260$ & $0.119$ & $0.822$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize ECE is the top-label expected calibration error on $15$ equal-width bins of predicted confidence over $[0,1]$ (the first bin is closed at both ends; later bins are open on the left), using the bin-mass-weighted absolute gap between empirical accuracy and mean confidence. The multi-class Brier score is the mean over samples of the sum of squared errors across the $12$ classes and lies in $[0,2]$. Log-loss is the multinomial cross-entropy, and the top-two margin is the mean gap between the highest and second-highest predicted class probabilities. All four scores are computed on the $n=240$ pooled out-of-fold probabilities from $5$-fold stratified cross-validation.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Complete pairwise partial-information atoms at the primary evaluation cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$, $n=240$). Panel~A reports baseline MMI and discrete MMI; Panel~B reports optimization-based BROJA PID globally, by dynamic macro-group, and in one-versus-rest form. Every entry is in bits. Cited from main-text Section~4.2 and Fig.~4.}
+\label{tab:S4}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.10}%
+{\raggedright\textit{Panel A: MMI and discrete MMI (Eq.~\eqref{eq:S26})}\par}
+\vspace{0.3em}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Estimator & Family pair ($i$, $j$) & $I(X_{i},X_{j};Y)$ & $R$ & $U_{i}$ & $U_{j}$ & $S$ \\
+\midrule
+Baseline MMI & Visibility--Proximity & $3.041$ & $2.598$ & $0.000$ & $0.101$ & $0.342$ \\
+Baseline MMI & Visibility--Transition & $2.905$ & $2.465$ & $0.133$ & $0.000$ & $0.307$ \\
+Baseline MMI & Visibility--Similarity & $2.968$ & $2.598$ & $0.000$ & $0.072$ & $0.298$ \\
+\addlinespace[3pt]
+Baseline MMI & Proximity--Transition & $2.948$ & $2.465$ & $0.234$ & $0.000$ & $0.249$ \\
+Baseline MMI & Proximity--Similarity & $3.007$ & $2.670$ & $0.029$ & $0.000$ & $0.308$ \\
+Baseline MMI & Transition--Similarity & $2.939$ & $2.465$ & $0.000$ & $0.205$ & $0.269$ \\
+\specialrule{0.3pt}{2pt}{2pt}
+Discrete MMI & Visibility--Proximity & $1.945$ & $0.890$ & $0.353$ & $0.000$ & $0.702$ \\
+Discrete MMI & Visibility--Transition & $1.393$ & $1.156$ & $0.087$ & $0.000$ & $0.150$ \\
+Discrete MMI & Visibility--Similarity & $1.852$ & $1.050$ & $0.193$ & $0.000$ & $0.609$ \\
+\addlinespace[3pt]
+Discrete MMI & Proximity--Transition & $1.793$ & $0.890$ & $0.000$ & $0.267$ & $0.637$ \\
+Discrete MMI & Proximity--Similarity & $1.763$ & $0.890$ & $0.000$ & $0.160$ & $0.713$ \\
+Discrete MMI & Transition--Similarity & $1.839$ & $1.050$ & $0.106$ & $0.000$ & $0.683$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedleft Panel~B continued on next page\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\parbox{\tblwidth}{\rightskip=0pt\sffamily\small\textbf{\color{scolor}Table~S4 (continued)}\par\vskip4pt}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.10}%
+{\raggedright\textit{Panel B: Optimization-based BROJA PID (dit v2.4, 3-bin PC1)}\par}
+\vspace{0.3em}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Scope & Family pair ($i$, $j$) & $I(X_{i},X_{j};Y)$ & $R$ & $U_{i}$ & $U_{j}$ & $S$ \\
+\midrule
+Global ($n=240$) & Visibility--Proximity & $1.945$ & $0.230$ & $1.013$ & $0.660$ & $0.042$ \\
+ & Visibility--Transition & $1.393$ & $1.037$ & $0.206$ & $0.119$ & $0.031$ \\
+ & Visibility--Similarity & $1.852$ & $0.476$ & $0.767$ & $0.574$ & $0.035$ \\
+\addlinespace[3pt]
+ & Proximity--Transition & $1.793$ & $0.322$ & $0.567$ & $0.834$ & $0.069$ \\
+ & Proximity--Similarity & $1.763$ & $0.258$ & $0.632$ & $0.792$ & $0.081$ \\
+ & Transition--Similarity & $1.839$ & $0.437$ & $0.719$ & $0.613$ & $0.071$ \\
+\specialrule{0.3pt}{2pt}{2pt}
+Stochastic ($n=100$) & Visibility--Proximity & $1.341$ & $0.516$ & $0.384$ & $0.389$ & $0.052$ \\
+ & Visibility--Transition & $1.244$ & $0.504$ & $0.396$ & $0.303$ & $0.041$ \\
+ & Visibility--Similarity & $1.275$ & $0.712$ & $0.188$ & $0.347$ & $0.028$ \\
+\addlinespace[3pt]
+ & Proximity--Transition & $1.044$ & $0.752$ & $0.153$ & $0.055$ & $0.084$ \\
+ & Proximity--Similarity & $1.361$ & $0.667$ & $0.238$ & $0.393$ & $0.064$ \\
+ & Transition--Similarity & $1.321$ & $0.656$ & $0.150$ & $0.403$ & $0.111$ \\
+\specialrule{0.3pt}{2pt}{2pt}
+Chaotic flows ($n=40$) & Visibility--Proximity & $0.434$ & $0.053$ & $0.000$ & $0.303$ & $0.077$ \\
+ & Visibility--Transition & $0.428$ & $0.053$ & $0.000$ & $0.107$ & $0.267$ \\
+ & Visibility--Similarity & $0.495$ & $0.053$ & $0.000$ & $0.366$ & $0.075$ \\
+\addlinespace[3pt]
+ & Proximity--Transition & $0.556$ & $0.161$ & $0.196$ & $0.000$ & $0.199$ \\
+ & Proximity--Similarity & $0.812$ & $0.336$ & $0.021$ & $0.084$ & $0.372$ \\
+ & Transition--Similarity & $0.679$ & $0.161$ & $0.000$ & $0.259$ & $0.259$ \\
+\specialrule{0.3pt}{2pt}{2pt}
+Discrete maps ($n=60$) & Visibility--Proximity & $1.585$ & $0.122$ & $0.000$ & $1.463$ & $0.000$ \\
+ & Visibility--Transition & $1.088$ & $0.122$ & $0.000$ & $0.869$ & $0.096$ \\
+ & Visibility--Similarity & $1.460$ & $0.122$ & $0.000$ & $1.272$ & $0.066$ \\
+\addlinespace[3pt]
+ & Proximity--Transition & $1.585$ & $0.991$ & $0.593$ & $0.000$ & $0.000$ \\
+ & Proximity--Similarity & $1.585$ & $1.394$ & $0.191$ & $0.000$ & $0.000$ \\
+ & Transition--Similarity & $1.518$ & $0.987$ & $0.004$ & $0.407$ & $0.120$ \\
+\specialrule{0.3pt}{2pt}{2pt}
+Structured/nonstat. ($n=40$) & Visibility--Proximity & $0.309$ & $0.019$ & $0.000$ & $0.102$ & $0.188$ \\
+ & Visibility--Transition & $0.184$ & $0.019$ & $0.000$ & $0.000$ & $0.165$ \\
+ & Visibility--Similarity & $0.180$ & $0.019$ & $0.000$ & $0.016$ & $0.145$ \\
+\addlinespace[3pt]
+ & Proximity--Transition & $0.225$ & $0.019$ & $0.102$ & $0.000$ & $0.104$ \\
+ & Proximity--Similarity & $0.277$ & $0.035$ & $0.086$ & $0.000$ & $0.156$ \\
+ & Transition--Similarity & $0.132$ & $0.019$ & $0.000$ & $0.016$ & $0.097$ \\
+\specialrule{0.3pt}{2pt}{2pt}
+One-vs-rest ($n=240$) & Visibility vs.\ rest & $1.827$ & $0.688$ & $0.555$ & $0.554$ & $0.030$ \\
+ & Proximity vs.\ rest & $1.867$ & $0.294$ & $0.596$ & $0.929$ & $0.049$ \\
+\addlinespace[2pt]
+ & Transition vs.\ rest & $1.669$ & $0.630$ & $0.526$ & $0.479$ & $0.034$ \\
+ & Similarity vs.\ rest & $1.824$ & $0.518$ & $0.532$ & $0.743$ & $0.031$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright (a)~Baseline MMI uses out-of-fold class probabilities from L2-regularized logistic regression on the full per-family descriptor space. Discrete MMI and BROJA use the shared PC1 projection discretized into three equiprobable quantiles, so each family marginal entropy is at most $\log_{2}3\approx 1.585$ bits. These bit scales are not commensurable, and atoms must not be subtracted across estimators. (b)~One-versus-rest uses the same $3\times 3\times 12=108$ alphabet as a global pair. Family PC1 scores are the global Mode~A scores. $X_{-i}$ is the leading component of the $n\times 3$ block of the other three family PC1 scores, cut into three quantiles inside the scope, so the second PCA can make $I(X_{i},X_{-i};Y)$ smaller than an uncompressed pair. The plug-in floor that moves $S$ is the two-regime $9\times 2$ table ($n=40$), not a larger one-versus-rest support (Section~S3, Table~\ref{tab:S10}, and Fig.~\ref{fig:S12}). (c)~In each pair the first-named family is $i$ and the second is $j$. In one-versus-rest, $X_{i}$ is the named family's global PC1 and $X_{-i}$ is the second PC1 in (b), so $U_{i}$ is unique information of the family and $U_{j}$ is unique information of $X_{-i}$. Quantile cuts are re-estimated inside each scope. (d)~The identity $I(X_{i},X_{j};Y)=R+U_{i}+U_{j}+S$ holds on all 46 rows, with a maximum absolute rounding error of $0.001$ bits. Structured/nonstat.\ denotes structured/nonstationary.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\caption{RQ2 sensitivity and control diagnostics at the primary evaluation cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $n=240$) and off-ceiling controls: within-family PC variance (Panels~A1--A2), Shapley interaction controls under Macro-F1 and \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$} (Panel~B), and regularized Gaussian O-information across global, macro-group, and individual-regime scopes (Panel~C). Cited from main-text Sections~3.2, 4.2, 5.1, and~5.3, Fig.~4(c), and Table~\ref{tab:S4}.}
+\label{tab:S5}
+\vspace{0.4em}
+{\scriptsize
+\renewcommand{\arraystretch}{1.08}%
+\setlength{\tabcolsep}{3pt}%
+{\raggedright\textit{Panel A1: Within-family explained variance on the sanitized 105-descriptor panel (Mode~A, $n=240$)}\par}
+\vspace{0.3em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c c c@{}}
+\toprule
+Family & $p_{f}$ (sanitized) & $p_{f}$ ($\mathrm{std}>10^{-8}$) & PC1 (\%) & PC2 (\%) & PC3 (\%) & PC1--3 (\%) & $n_{80\%}$ / $n_{90\%}$ \\
+\midrule
+Visibility & 24 & 24 & 53.8 & 15.6 & 13.8 & 83.2 & 3 / 5 \\
+Proximity & 28 & 28 & 40.4 & 18.2 & 12.0 & 70.5 & 5 / 7 \\
+Transition & 26 & 26 & 47.8 & 25.3 & 11.8 & 84.9 & 3 / 4 \\
+Similarity & 27 & 27 & 33.8 & 24.2 & 13.1 & 71.1 & 4 / 7 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{0.7em}
+{\raggedright\textit{Panel A2: Mode~B local PC1 inside each macro-group. Entries are $p_{f}$ ($\mathrm{std}>10^{-8}$) / PC1 (\%).}\par}
+\vspace{0.3em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c@{}}
+\toprule
+Macro-group & $n$ & Visibility & Proximity & Transition & Similarity \\
+\midrule
+Stochastic & 100 & 24 / 45.1 & 26 / 50.7 & 25 / 47.4 & 27 / 33.4 \\
+Chaotic flows & 40 & 24 / 38.1 & 28 / 30.9 & 25 / 45.8 & 27 / 31.0 \\
+Discrete maps & 60 & 24 / 37.4 & 28 / 59.3 & 26 / 71.0 & 27 / 48.4 \\
+Structured & 40 & 24 / 40.7 & 26 / 28.2 & 25 / 34.1 & 27 / 26.5 \\
+\bottomrule
+\end{tabular*}
+
+\vspace{0.7em}
+{\raggedright\textit{Panel B: Off-ceiling Shapley controls at $\mathrm{SNR}=20\,\mathrm{dB}$ ($v(\emptyset)$, $v(\mathcal{N})$, and the $\mathrm{SII}_{ij}$ range)}\par}
+\vspace{0.3em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c@{}}
+\toprule
+Scenario & Model & $v(\emptyset)$ & $v(\mathcal{N})$ & $\mathrm{SII}_{ij}$ range & Sign changes \\
+\midrule
+$N=1500$, Macro-F1 (baseline) & RF & $1/78$ & $0.9294$ & $[-0.307,\,-0.259]$ & --- \\
+$N=1500$, Macro-F1 (baseline) & LR & $1/78$ & $0.9306$ & $[-0.316,\,-0.202]$ & --- \\
+$N=1500$, \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$} & RF & $-\ln 12$ & $-0.2465$ & $[-0.752,\,-0.616]$ & $0$ \\
+$N=1500$, \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$} & LR & $-\ln 12$ & $-0.2601$ & $[-0.724,\,-0.594]$ & $0$ \\
+\groupsep
+$N=500$, Macro-F1 & RF & $1/78$ & $0.8837$ & $[-0.306,\,-0.191]$ & $0$ \\
+$N=500$, Macro-F1 & LR & $1/78$ & $0.8424$ & $[-0.302,\,-0.211]$ & $0$ \\
+$N=500$, \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$} & RF & $-\ln 12$ & $-0.4012$ & \mbox{$[-0.681,\,-0.505]$} & $0$ \\
+$N=500$, \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$} & LR & $-\ln 12$ & $-0.4059$ & $[-0.644,\,-0.534]$ & $0$ \\
+\bottomrule
+\end{tabular*}
+}
+\par\smallskip
+{\raggedright\footnotesize (a)~Panels~A1--A2. $p_{f}$ (sanitized) is the number of finite columns of that family in the 105-descriptor panel. $p_{f}$ ($\mathrm{std}>10^{-8}$) counts those columns whose population standard deviation (divisor $n$, not $n-1$) exceeds $10^{-8}$. Panel~A1 evaluates the filter on all $n=240$ rows; Panel~A2 evaluates it on the rows of the named macro-group, which is the column set used when Mode~B refits PC1. $n_{80\%}/n_{90\%}$ is the smallest number of principal components whose cumulative explained variance on the filtered, standardized columns reaches $80\%$ and $90\%$. PC1--3 (\%) is the sum of the unrounded PC1, PC2, and PC3 percentages, rounded to one decimal afterwards, so it need not equal the sum of the one-decimal entries in that row. Panel~A2 entries are that local column count followed by the percentage of variance explained by the leading component of the same local PCA.\par
+\smallskip
+(b)~Panel~B. For Macro-F1, $v(\emptyset)=1/78$ is the score of a constant predictor on $K=12$ balanced classes, $2/(K(K+1))$. For \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$}, $v(\emptyset)=-\ln 12$ (nats; $-\ln 12\approx -2.4849$). $v(\mathcal{N})$ is the grand-coalition value on the same characteristic (Macro-F1 dimensionless; negative log-loss in nats). The efficiency identity $\sum_{i}\phi_{i}=v(\mathcal{N})-v(\emptyset)$ holds to $<10^{-15}$ in all eight scenarios. The continuation gives each of the six $\mathrm{SII}_{ij}$ with a two-sided percentile $95\%$ parametric bootstrap interval from $B=1000$ Gaussian redraws of the coalition means (Macro-F1 redraws clipped to $[0,1]$; \mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$} redraws unclipped). Sign changes count how many of the six indices flip sign relative to the $N=1500$ Macro-F1 baseline of the same classifier; baseline rows are marked ---. Each reported range is the minimum and maximum of the six stored indices after rounding the endpoints to three decimals.\par}
+\par\smallskip
+{\raggedleft\footnotesize Pairwise intervals continued on the next page\par}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\parbox{\tblwidth}{\rightskip=0pt\sffamily\small\textbf{\color{scolor}Table~S5 (continued)}\par\vskip2pt}
+\vspace{0.05em}
+{\scriptsize
+\renewcommand{\arraystretch}{0.96}%
+\setlength{\tabcolsep}{2.5pt}%
+\newcommand{\siicell}[3]{\makecell[c]{$#1$\\$[#2,\,#3]$}}%
+{\raggedright\textit{Panel B (continued): Pairwise $\mathrm{SII}_{ij}$ with $95\%$ parametric bootstrap intervals ($B=1000$) at $\mathrm{SNR}=20\,\mathrm{dB}$}\par}
+\vspace{0.15em}
+{\raggedright\textit{$N=1500$}\par}
+\vspace{0.08em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c@{}}
+\toprule
+& \multicolumn{2}{c}{Macro-F1} & \multicolumn{2}{c}{\mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Family pair & RF & LR & RF & LR \\
+\midrule
+Visibility--Proximity & \siicell{-0.307}{-0.368}{-0.241} & \siicell{-0.316}{-0.368}{-0.261} & \siicell{-0.746}{-0.860}{-0.629} & \siicell{-0.724}{-0.860}{-0.586} \\
+\addlinespace[2pt]
+Visibility--Transition & \siicell{-0.294}{-0.353}{-0.228} & \siicell{-0.237}{-0.293}{-0.176} & \siicell{-0.652}{-0.876}{-0.434} & \siicell{-0.616}{-0.745}{-0.479} \\
+\addlinespace[2pt]
+Visibility--Similarity & \siicell{-0.287}{-0.348}{-0.224} & \siicell{-0.304}{-0.360}{-0.249} & \siicell{-0.752}{-0.874}{-0.638} & \siicell{-0.708}{-0.837}{-0.581} \\
+\addlinespace[2pt]
+Proximity--Transition & \siicell{-0.263}{-0.327}{-0.200} & \siicell{-0.202}{-0.256}{-0.147} & \siicell{-0.626}{-0.844}{-0.408} & \siicell{-0.594}{-0.731}{-0.459} \\
+\addlinespace[2pt]
+Proximity--Similarity & \siicell{-0.283}{-0.343}{-0.223} & \siicell{-0.285}{-0.343}{-0.229} & \siicell{-0.696}{-0.811}{-0.581} & \siicell{-0.683}{-0.810}{-0.561} \\
+\addlinespace[2pt]
+Transition--Similarity & \siicell{-0.259}{-0.330}{-0.193} & \siicell{-0.253}{-0.310}{-0.201} & \siicell{-0.616}{-0.831}{-0.398} & \siicell{-0.622}{-0.756}{-0.479} \\
+\bottomrule
+\end{tabular*}
+
+\vspace{0.25em}
+{\raggedright\textit{$N=500$}\par}
+\vspace{0.1em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c@{}}
+\toprule
+& \multicolumn{2}{c}{Macro-F1} & \multicolumn{2}{c}{\mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Family pair & RF & LR & RF & LR \\
+\midrule
+Visibility--Proximity & \siicell{-0.282}{-0.363}{-0.205} & \siicell{-0.302}{-0.409}{-0.193} & \siicell{-0.676}{-0.767}{-0.583} & \siicell{-0.644}{-0.837}{-0.437} \\
+\addlinespace[2pt]
+Visibility--Transition & \siicell{-0.278}{-0.354}{-0.206} & \siicell{-0.220}{-0.327}{-0.117} & \siicell{-0.667}{-0.765}{-0.577} & \siicell{-0.611}{-0.824}{-0.418} \\
+\addlinespace[2pt]
+Visibility--Similarity & \siicell{-0.210}{-0.277}{-0.140} & \siicell{-0.239}{-0.343}{-0.132} & \siicell{-0.586}{-0.692}{-0.478} & \siicell{-0.601}{-0.819}{-0.371} \\
+\addlinespace[2pt]
+Proximity--Transition & \siicell{-0.306}{-0.386}{-0.228} & \siicell{-0.256}{-0.361}{-0.145} & \siicell{-0.681}{-0.788}{-0.576} & \siicell{-0.635}{-0.839}{-0.410} \\
+\addlinespace[2pt]
+Proximity--Similarity & \siicell{-0.191}{-0.272}{-0.111} & \siicell{-0.212}{-0.324}{-0.102} & \siicell{-0.505}{-0.611}{-0.399} & \siicell{-0.534}{-0.750}{-0.324} \\
+\addlinespace[2pt]
+Transition--Similarity & \siicell{-0.191}{-0.270}{-0.114} & \siicell{-0.211}{-0.317}{-0.104} & \siicell{-0.526}{-0.630}{-0.421} & \siicell{-0.548}{-0.749}{-0.338} \\
+\bottomrule
+\end{tabular*}
+
+\vspace{0.55em}
+}
+\par\smallskip
+{\raggedleft\footnotesize Paired out-of-fold intervals and Panel~C continue on the following pages\par}
+\end{table}
+
+\clearpage
+\input{generated/table_s5_paired.tex}
+
+\clearpage
+\begin{table}[pos=htbp]
+\centering
+\parbox{\tblwidth}{\rightskip=0pt\sffamily\small\textbf{\color{scolor}Table~S5 (continued)}\par\vskip2pt}
+\vspace{0.45em}
+{\scriptsize
+{\raggedright\textit{Panel C: Regularized Gaussian $\Omega$ under global PC1 (Mode~A) versus local PC1 (Mode~B), including individual regimes}\par}
+\vspace{0.15em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c@{}}
+\toprule
+Scope & $n$ & \makecell[c]{$\Omega$\\(bits)} & \makecell[c]{$95\%$ CI\\(bits)} & $p_{\mathrm{perm}}$ & $p_{\mathrm{holm}}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Mode~A: Global and macro-group scopes (global PC1)}}\\
+\addlinespace[2pt]
+Global & 240 & $+0.459$ & $[0.309,\,0.635]$ & $0.001$ & $0.017$ \\
+Stochastic & 100 & $+2.065$ & $[1.632,\,2.482]$ & $0.001$ & $0.017$ \\
+Chaotic flows & 40 & $+0.001$ & $[-0.211,\,0.162]$ & $0.845$ & $1.000$ \\
+Discrete maps & 60 & $+0.139$ & $[-0.114,\,0.358]$ & $0.001$ & $0.017$ \\
+Structured & 40 & $+0.001$ & $[-0.075,\,0.065]$ & $0.832$ & $1.000$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Mode~B: Macro-group scopes (scope-local PC1)}}\\
+\addlinespace[2pt]
+Stochastic & 100 & $+1.138$ & $[0.757,\,1.567]$ & $0.001$ & $0.004$ \\
+Chaotic flows & 40 & $+0.812$ & $[0.416,\,1.287]$ & $0.001$ & $0.004$ \\
+Discrete maps & 60 & $+1.691$ & $[1.450,\,1.995]$ & $0.001$ & $0.004$ \\
+Structured & 40 & $+0.270$ & $[-0.063,\,0.842]$ & $0.001$ & $0.004$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Mode~A: Individual regimes (Table~1 order)}}\\
+\addlinespace[2pt]
+White noise & 20 & $+0.003$ & $[-0.216,\,0.128]$ & $0.904$ & $1.000$ \\
+Antipersistent fBm & 20 & $+0.503$ & $[0.000,\,1.106]$ & $0.001$ & $0.017$ \\
+Brownian motion & 20 & $+0.012$ & $[-0.240,\,0.242]$ & $0.599$ & $1.000$ \\
+Persistent fBm & 20 & $+0.131$ & $[-0.198,\,0.547]$ & $0.028$ & $0.338$ \\
+Correlated ARMA & 20 & $+0.062$ & $[-0.545,\,0.547]$ & $0.114$ & $1.000$ \\
+Quasiperiodic & 20 & $+0.016$ & $[-0.913,\,0.271]$ & $0.475$ & $1.000$ \\
+Lorenz flow & 20 & $+0.015$ & $[-0.351,\,0.187]$ & $0.475$ & $1.000$ \\
+R\"ossler flow & 20 & $+0.137$ & $[-0.189,\,0.400]$ & $0.026$ & $0.338$ \\
+H\'enon map & 20 & $+0.039$ & $[-0.310,\,0.266]$ & $0.172$ & $1.000$ \\
+Weak logistic map & 20 & $+0.052$ & $[-0.317,\,0.323]$ & $0.133$ & $1.000$ \\
+Full logistic map & 20 & $+0.004$ & $[-0.199,\,0.088]$ & $0.880$ & $1.000$ \\
+Regime switching & 20 & $-0.045$ & $[-0.441,\,0.184]$ & $0.162$ & $1.000$ \\
+\bottomrule
+\end{tabular*}
+}
+\par\smallskip
+{\raggedright\footnotesize (c)~Panel~C. $\Omega$ and its interval are in bits. Mode~A fits each family PC1 once on $n=240$ and then restricts rows to the stated scope; Mode~B refits family PC1 independently inside each macro-group. The global scope is identical in both modes and is listed once under Mode~A. Holm--Bonferroni uses $m=17$ contrasts in Mode~A (1 global, 4 macro-groups, and 12 regimes) and $m=4$ in Mode~B. All 21 scopes take the Wishart branch of Section~S3 (unregularized sample covariance with the Wishart log-determinant correction; no relative ridge). Discrete maps (Mode~A) and Structured (Mode~B) have bootstrap intervals that cross zero together with $p_{\mathrm{holm}}<0.05$; the stars in Fig.~4(c) mark the column-wise permutation test of complete independence, not CI exclusion of zero. Antipersistent fBm is the only individual regime with $p_{\mathrm{holm}}<0.05$; its CI lower endpoint is $4.59\times 10^{-4}$ bits and prints as $0.000$ at three decimals. Note~(b) is the parametric Gaussian redraw in Panel~B (continued). The paired out-of-fold block that precedes this panel is a separate stratified trajectory bootstrap and does not follow note~(b).\par}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Method-resolved invariance matrix for the six controlled perturbations on clean trajectories ($N=1500$, $\mathrm{SNR}=\infty$, $R=20$, 12 regimes; Table~S1). Panel~A gives each base method and the full 105-descriptor matrix, and Panel~B gives the four family aggregates; both pair the median normalized descriptor drift with the Random Forest out-of-distribution $\Delta\mathrm{Macro\text{-}F1}$. Panel~C is the logistic regression (LR) out-of-distribution $\Delta\mathrm{Macro\text{-}F1}$ cross-check for the same methods, families, and full matrix. Accompanies main-text Fig.~7 and Fig.~S8 (Sections~3.4 and~4.4).}
+\label{tab:S6}
+\vspace{0.4em}
+{\scriptsize
+\renewcommand{\arraystretch}{1.08}%
+\setlength{\tabcolsep}{3pt}
+\newcommand{\df}[2]{\makecell[c]{#1\\#2}}%
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c c@{}}
+\toprule
+& Affine scaling & Monotone warp & Impulsive outliers & Quantization & Decimation + interp. & $10\,\mathrm{dB}$ noise \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel A: Method-resolved and full-matrix invariance (RF)}}\\
+\addlinespace[2pt]
+NVG & \df{0.000}{0.000} & \df{0.474}{$-$0.448} & \df{0.813}{$-$0.840} & \df{1.748}{$-$0.829} & \df{0.179}{$-$0.462} & \df{0.442}{$-$0.827} \\
+HVG & \df{0.000}{0.000} & \df{0.000}{0.000} & \df{0.525}{$-$0.622} & \df{1.037}{$-$0.897} & \df{0.179}{$-$0.521} & \df{0.531}{$-$0.708} \\
+\rowsepcompact
+RN & \df{0.000}{0.000} & \df{0.635}{$-$0.612} & \df{0.242}{$-$0.367} & \df{2.716}{$-$0.812} & \df{0.066}{$-$0.462} & \df{1.129}{$-$0.844} \\
+kNN & \df{0.000}{0.000} & \df{0.017}{$-$0.025} & \df{0.106}{$-$0.046} & \df{3.153}{$-$0.855} & \df{0.159}{$-$0.393} & \df{0.566}{$-$0.787} \\
+\rowsepcompact
+STN & \df{0.000}{0.000} & \df{0.000}{0.000} & \df{0.610}{$-$0.561} & \df{0.536}{$-$0.563} & \df{0.154}{$-$0.433} & \df{1.019}{$-$0.787} \\
+OPN & \df{0.000}{0.000} & \df{0.000}{0.000} & \df{0.170}{$-$0.486} & \df{0.377}{$-$0.608} & \df{0.549}{$-$0.709} & \df{0.748}{$-$0.787} \\
+\rowsepcompact
+Correlation & \df{0.000}{0.000} & \df{0.033}{$-$0.212} & \df{0.391}{$-$0.600} & \df{0.213}{$-$0.507} & \df{0.094}{$-$0.426} & \df{0.505}{$-$0.583} \\
+Segment & \df{0.000}{0.000} & \df{0.732}{$-$0.511} & \df{1.412}{$-$0.680} & \df{0.125}{$-$0.131} & \df{0.052}{$-$0.031} & \df{0.153}{$-$0.147} \\
+\groupsep
+Full (105) & \df{0.000}{0.000} & \df{0.012}{$-$0.098} & \df{0.339}{$-$0.572} & \df{0.682}{$-$0.684} & \df{0.097}{$-$0.525} & \df{0.524}{$-$0.836} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B: Family-level aggregate invariance (RF)}}\\
+\addlinespace[2pt]
+Visibility & \df{0.000}{0.000} & \df{0.020}{$-$0.205} & \df{0.579}{$-$0.701} & \df{1.284}{$-$0.936} & \df{0.211}{$-$0.463} & \df{0.525}{$-$0.794} \\
+Proximity & \df{0.000}{0.000} & \df{0.141}{$-$0.254} & \df{0.171}{$-$0.125} & \df{2.790}{$-$0.929} & \df{0.103}{$-$0.454} & \df{0.944}{$-$0.877} \\
+Transition & \df{0.000}{0.000} & \df{0.000}{0.000} & \df{0.219}{$-$0.600} & \df{0.370}{$-$0.656} & \df{0.125}{$-$0.630} & \df{0.779}{$-$0.876} \\
+Similarity & \df{0.000}{0.000} & \df{0.164}{$-$0.323} & \df{0.683}{$-$0.742} & \df{0.132}{$-$0.538} & \df{0.047}{$-$0.376} & \df{0.232}{$-$0.580} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel C: Logistic regression (LR) out-of-distribution $\Delta\mathrm{Macro\text{-}F1}$ cross-check}}\\
+\addlinespace[2pt]
+NVG & 0.000 & $-$0.453 & $-$0.886 & $-$0.846 & $-$0.320 & $-$0.846 \\
+HVG & 0.000 & 0.000 & $-$0.589 & $-$0.804 & $-$0.393 & $-$0.626 \\
+\rowsepcompact
+RN & 0.000 & $-$0.721 & $-$0.705 & $-$0.880 & $-$0.441 & $-$0.829 \\
+kNN & 0.000 & $-$0.043 & $-$0.096 & $-$0.755 & $-$0.326 & $-$0.673 \\
+\rowsepcompact
+STN & 0.000 & 0.000 & $-$0.546 & $-$0.659 & $-$0.440 & $-$0.675 \\
+OPN & 0.000 & 0.000 & $-$0.419 & $-$0.435 & $-$0.703 & $-$0.679 \\
+\rowsepcompact
+Correlation & 0.000 & $-$0.211 & $-$0.503 & $-$0.425 & $-$0.411 & $-$0.529 \\
+Segment & 0.000 & $-$0.525 & $-$0.610 & $-$0.129 & $-$0.100 & $-$0.175 \\
+\groupsep
+Visibility & 0.000 & $-$0.325 & $-$0.920 & $-$0.881 & $-$0.387 & $-$0.771 \\
+Proximity & 0.000 & $-$0.587 & $-$0.491 & $-$0.938 & $-$0.474 & $-$0.856 \\
+Transition & 0.000 & 0.000 & $-$0.609 & $-$0.797 & $-$0.733 & $-$0.808 \\
+Similarity & 0.000 & $-$0.568 & $-$0.774 & $-$0.309 & $-$0.369 & $-$0.435 \\
+\groupsep
+Full (105) & 0.000 & $-$0.264 & $-$0.569 & $-$0.951 & $-$0.498 & $-$0.885 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize In Panels~A and~B the upper entry is the median normalized descriptor drift and the lower entry is $\Delta\mathrm{Macro\text{-}F1}$; Panel~C reports $\Delta\mathrm{Macro\text{-}F1}$ only. Drift $e$ is the median normalized descriptor drift (Eq.~\eqref{eq:S31}; population standard deviation, divisor $n$, omitting descriptors with $\sigma_{j}<10^{-12}$) and is independent of the classifier. $\Delta\mathrm{Macro\text{-}F1}=\mathrm{F1}_{\mathrm{perturbed}}-\mathrm{F1}_{\mathrm{clean}}$ is the out-of-distribution shift for a classifier trained on clean trajectories and tested on perturbed trajectories (main-text Eq.~(8)). The six columns are the controlled perturbations of Table~\ref{tab:S2}. The fifth column is decimation by two followed by linear interpolation back to length $N$. Pure decimation is Table~\ref{tab:S12}.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Complete $N\times\mathrm{SNR}$ phase tables for the eight-regime subset (RQ5): family and full-matrix $\mathrm{Macro\text{-}F1}$ for RF and LR, topological-only versus spectral-only ablation, and method-resolved algebraic disconnection with relative giant-component size $s_{\mathrm{LCC}}$. Cited from main-text Section~4.5, Fig.~8, and Fig.~S9.}
+\label{tab:S7}
+\vspace{0.4em}
+{\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{4pt}%
+\textit{Panel A: $\mathrm{Macro\text{-}F1}$ phase map}\par
+\vspace{0.3em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c c l *{5}{c}@{}}
+\toprule
+$N$ & $\mathrm{SNR}$ & Classifier & Visibility & Proximity & Transition & Similarity & Full \\
+\midrule
+500 & $\infty$ & RF & 0.907 & 0.870 & 0.909 & 0.695 & 0.965 \\
+500 & $\infty$ & LR & 0.882 & 0.858 & 0.712 & 0.660 & 0.961 \\
+500 & $20$ & RF & 0.837 & 0.769 & 0.714 & 0.665 & 0.875 \\
+500 & $20$ & LR & 0.814 & 0.756 & 0.654 & 0.670 & 0.833 \\
+500 & $10$ & RF & 0.748 & 0.536 & 0.563 & 0.733 & 0.839 \\
+500 & $10$ & LR & 0.749 & 0.538 & 0.556 & 0.648 & 0.697 \\
+500 & $0$ & RF & 0.384 & 0.319 & 0.298 & 0.247 & 0.495 \\
+500 & $0$ & LR & 0.405 & 0.360 & 0.325 & 0.271 & 0.506 \\
+\midrule
+1000 & $\infty$ & RF & 0.945 & 0.962 & 0.942 & 0.838 & 1.000 \\
+1000 & $\infty$ & LR & 0.943 & 0.930 & 0.830 & 0.868 & 0.974 \\
+1000 & $20$ & RF & 0.922 & 0.829 & 0.741 & 0.858 & 0.975 \\
+1000 & $20$ & LR & 0.874 & 0.803 & 0.672 & 0.866 & 0.875 \\
+1000 & $10$ & RF & 0.822 & 0.671 & 0.610 & 0.850 & 0.913 \\
+1000 & $10$ & LR & 0.800 & 0.623 & 0.580 & 0.831 & 0.855 \\
+1000 & $0$ & RF & 0.513 & 0.364 & 0.302 & 0.417 & 0.604 \\
+1000 & $0$ & LR & 0.532 & 0.399 & 0.359 & 0.374 & 0.624 \\
+\midrule
+1500 & $\infty$ & RF & 0.969 & 0.975 & 0.949 & 0.893 & 0.994 \\
+1500 & $\infty$ & LR & 0.949 & 0.950 & 0.809 & 0.872 & 0.994 \\
+1500 & $20$ & RF & 0.923 & 0.884 & 0.795 & 0.884 & 0.955 \\
+1500 & $20$ & LR & 0.894 & 0.826 & 0.696 & 0.814 & 0.909 \\
+1500 & $10$ & RF & 0.859 & 0.581 & 0.566 & 0.900 & 0.909 \\
+1500 & $10$ & LR & 0.850 & 0.634 & 0.512 & 0.830 & 0.837 \\
+1500 & $0$ & RF & 0.609 & 0.399 & 0.342 & 0.485 & 0.699 \\
+1500 & $0$ & LR & 0.555 & 0.404 & 0.358 & 0.507 & 0.605 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Each entry is $\mathrm{Macro\text{-}F1}$ on the eight-regime subset ($R=20$, $n=160$ trajectories per cell), reported to three decimals. Fig.~8(a) and Fig.~S9(a) print the same scores to two decimals. Finite $\mathrm{SNR}$ entries are in $\mathrm{dB}$; $\mathrm{SNR}=\infty$ denotes an uncorrupted series.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\addtocounter{table}{-1}%
+\makeatletter
+\def\fnum@table{Table~S7 (continued).}%
+\renewcommand{\theHtable}{S4continuedB}%
+\makeatother
+\caption{Panel~B.}
+\vspace{0.4em}
+{\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{4pt}%
+\textit{Panel B: Topological-only versus spectral-only $\mathrm{Macro\text{-}F1}$}\par
+\vspace{0.3em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c c l c c c@{}}
+\toprule
+$N$ & $\mathrm{SNR}$ & Classifier &
+\makecell[c]{Topological-only\\(10)} &
+\makecell[c]{Spectral-only\\(4)} &
+\makecell[c]{$\Delta$\\(Top $-$ Spec)} \\
+\midrule
+500 & $\infty$ & RF & 0.958 & 0.931 & $+0.027$ \\
+500 & $\infty$ & LR & 0.958 & 0.816 & $+0.142$ \\
+500 & $20$ & RF & 0.876 & 0.791 & $+0.085$ \\
+500 & $20$ & LR & 0.841 & 0.737 & $+0.104$ \\
+500 & $10$ & RF & 0.779 & 0.726 & $+0.053$ \\
+500 & $10$ & LR & 0.706 & 0.637 & $+0.069$ \\
+500 & $0$ & RF & 0.508 & 0.432 & $+0.076$ \\
+500 & $0$ & LR & 0.497 & 0.483 & $+0.014$ \\
+\midrule
+1000 & $\infty$ & RF & 0.987 & 0.956 & $+0.031$ \\
+1000 & $\infty$ & LR & 0.980 & 0.892 & $+0.088$ \\
+1000 & $20$ & RF & 0.981 & 0.830 & $+0.151$ \\
+1000 & $20$ & LR & 0.919 & 0.822 & $+0.097$ \\
+1000 & $10$ & RF & 0.905 & 0.783 & $+0.122$ \\
+1000 & $10$ & LR & 0.900 & 0.716 & $+0.184$ \\
+1000 & $0$ & RF & 0.600 & 0.531 & $+0.069$ \\
+1000 & $0$ & LR & 0.572 & 0.473 & $+0.099$ \\
+\midrule
+1500 & $\infty$ & RF & 1.000 & 0.962 & $+0.038$ \\
+1500 & $\infty$ & LR & 0.994 & 0.935 & $+0.059$ \\
+1500 & $20$ & RF & 0.969 & 0.878 & $+0.091$ \\
+1500 & $20$ & LR & 0.903 & 0.862 & $+0.041$ \\
+1500 & $10$ & RF & 0.915 & 0.829 & $+0.086$ \\
+1500 & $10$ & LR & 0.848 & 0.762 & $+0.086$ \\
+1500 & $0$ & RF & 0.685 & 0.512 & $+0.173$ \\
+1500 & $0$ & LR & 0.603 & 0.474 & $+0.129$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Topological-only is the 10-descriptor topological subset and spectral-only is the 4-descriptor spectral subset of main-text Table~3. $\Delta$ is topological-only minus spectral-only, taken from the three-decimal scores in this panel. Finite $\mathrm{SNR}$ entries are in $\mathrm{dB}$.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\addtocounter{table}{-1}%
+\makeatletter
+\def\fnum@table{Table~S7 (continued).}%
+\renewcommand{\theHtable}{S4continuedC}%
+\makeatother
+\caption{Panels~C and~D.}
+\vspace{0.4em}
+\textit{Panel C: Method-resolved algebraic disconnection ($r_{\mathrm{disc}}\,/\,s_{\mathrm{LCC}}^{\mathrm{med}}$ (IQR); $n=160$)}\par
+\vspace{0.3em}
+{\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{2pt}%
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cc*{4}{>{\footnotesize}c}@{}}
+\toprule
+$N$ & $\mathrm{SNR}$ & RN & kNN & Correlation & Segment \\
+\midrule
+500 & $\infty$ & \mbox{0.700 / 0.982 (0.043)} & \mbox{0.181 / 1.000 (0.000)} & \mbox{0.456 / 1.000 (0.770)} & \mbox{0.700 / 0.920 (0.160)} \\
+500 & $20$ & \mbox{0.744 / 0.988 (0.038)} & \mbox{0.050 / 1.000 (0.000)} & \mbox{0.825 / 0.800 (0.850)} & \mbox{0.713 / 0.920 (0.160)} \\
+500 & $10$ & \mbox{0.963 / 0.986 (0.021)} & \mbox{0.006 / 1.000 (0.000)} & \mbox{1.000 / 0.400 (0.560)} & \mbox{0.706 / 0.920 (0.160)} \\
+500 & $0$ & \mbox{1.000 / 0.976 (0.016)} & \mbox{0.000 / 1.000 (0.000)} & \mbox{1.000 / 0.040 (0.000)} & \mbox{0.781 / 0.920 (0.080)} \\
+\midrule
+1000 & $\infty$ & \mbox{0.613 / 0.997 (0.012)} & \mbox{0.212 / 1.000 (0.000)} & \mbox{0.412 / 1.000 (0.655)} & \mbox{0.419 / 1.000 (0.040)} \\
+1000 & $20$ & \mbox{0.606 / 0.998 (0.008)} & \mbox{0.013 / 1.000 (0.000)} & \mbox{0.850 / 0.870 (0.940)} & \mbox{0.431 / 1.000 (0.040)} \\
+1000 & $10$ & \mbox{0.875 / 0.995 (0.008)} & \mbox{0.000 / 1.000 (0.000)} & \mbox{1.000 / 0.430 (0.600)} & \mbox{0.450 / 1.000 (0.040)} \\
+1000 & $0$ & \mbox{1.000 / 0.989 (0.007)} & \mbox{0.000 / 1.000 (0.000)} & \mbox{1.000 / 0.020 (0.020)} & \mbox{0.606 / 0.980 (0.040)} \\
+\midrule
+1500 & $\infty$ & \mbox{0.481 / 1.000 (0.005)} & \mbox{0.219 / 1.000 (0.000)} & \mbox{0.450 / 1.000 (0.560)} & \mbox{0.306 / 1.000 (0.013)} \\
+1500 & $20$ & \mbox{0.537 / 0.999 (0.004)} & \mbox{0.000 / 1.000 (0.000)} & \mbox{0.869 / 0.880 (0.933)} & \mbox{0.287 / 1.000 (0.013)} \\
+1500 & $10$ & \mbox{0.881 / 0.997 (0.005)} & \mbox{0.000 / 1.000 (0.000)} & \mbox{1.000 / 0.487 (0.640)} & \mbox{0.319 / 1.000 (0.013)} \\
+1500 & $0$ & \mbox{0.994 / 0.993 (0.005)} & \mbox{0.000 / 1.000 (0.000)} & \mbox{1.000 / 0.027 (0.027)} & \mbox{0.512 / 0.987 (0.013)} \\
+\bottomrule
+\end{tabular*}
+}
+\par\smallskip
+{\raggedright\footnotesize Connectivity-guaranteed methods NVG, HVG, STN, and OPN: $r_{\mathrm{disc}}=0.0000$ and $r_{\mathrm{NaN}}^{(\mathrm{spec})}=0.0000$ in all $48$ method-cells; median $\lambda_{2}(G)\ge 3.98\times 10^{-4}$. Fig.~8(c) plots the four thresholded columns at two decimals and annotates each method with its median $s_{\mathrm{LCC}}$ at $0\,\mathrm{dB}$.\par}
+\vspace{0.4em}
+\textit{Panel D: Clean-cell regime breakdown at $N=1500$, $\mathrm{SNR}=\infty$ ($r_{\mathrm{disc}}\,/\,s_{\mathrm{LCC}}^{\mathrm{med}}\,/\,N_{c}^{\mathrm{med}}$; $n=20$).}\par
+\vspace{0.2em}
+{\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{2pt}%
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{4}{>{\footnotesize}c}@{}}
+\toprule
+Regime & RN & kNN & Correlation & Segment \\
+\midrule
+White noise & \mbox{1.00 / 0.990 / 15} & \mbox{0.00 / 1.000 / 1} & \mbox{1.00 / 0.013 / 75} & \mbox{0.80 / 0.973 / 3} \\
+Brownian motion & \mbox{0.85 / 0.990 / 5} & \mbox{0.15 / 1.000 / 1} & \mbox{1.00 / 0.733 / 19} & \mbox{0.40 / 1.000 / 1} \\
+Correlated ARMA & \mbox{0.90 / 0.995 / 8} & \mbox{0.00 / 1.000 / 1} & \mbox{0.55 / 0.987 / 2} & \mbox{0.70 / 0.987 / 2} \\
+Quasiperiodic & \mbox{0.00 / 1.000 / 1} & \mbox{0.30 / 1.000 / 1} & \mbox{0.00 / 1.000 / 1} & \mbox{0.00 / 1.000 / 1} \\
+Lorenz flow & \mbox{0.50 / 0.999 / 2} & \mbox{0.15 / 1.000 / 1} & \mbox{0.00 / 1.000 / 1} & \mbox{0.05 / 1.000 / 1} \\
+R\"ossler flow & \mbox{0.25 / 1.000 / 1} & \mbox{0.05 / 1.000 / 1} & \mbox{0.00 / 1.000 / 1} & \mbox{0.30 / 1.000 / 1} \\
+Full logistic map & \mbox{0.00 / 1.000 / 1} & \mbox{1.00 / 0.226 / 13.5} & \mbox{1.00 / 0.027 / 72.5} & \mbox{0.05 / 1.000 / 1} \\
+Regime switching & \mbox{0.35 / 1.000 / 1} & \mbox{0.10 / 1.000 / 1} & \mbox{0.05 / 1.000 / 1} & \mbox{0.15 / 1.000 / 1} \\
+\bottomrule
+\end{tabular*}
+}
+
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Cardinality-matched and connectivity-stratified controls for the eight-regime RQ5 subset ($R=20$, $n=160$ trajectories per cell, stratified 5-fold cross-validation, seed 42). Panel~A is Topo-4 versus Spectral-4. Panel~B is the Group~A aggregate and its Visibility and Transition split at $N=1500$, including the a priori pair $\{\bar{C},H_{k}\}$. Panel~C is the Correlation bound. Panel~D is the Group~A column screen and the Fiedler identity. Panel~E is the unmatched kNN block and the Group~B spectral sub-ablation at $N=1500$. Cited from main-text Sections~3.4, 4.5, and~5.1, Fig.~8(b), and Fig.~S10.}
+\label{tab:S8}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{3pt}%
+\textit{Panel A, $N=1500$: Topo-4 median, a priori canonical quartet, and Spectral-4 ($K=30$ deterministic 4-subsets, seed 42).}\par
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccc ccccc@{}}
+\toprule
+$N$ & $\mathrm{SNR}$ & Group & Classifier & Topo-4 median & Spectral-4 & Canonical & $\Delta$ median & $\Delta$ canonical \\
+\midrule
+
+1500 & $\infty$ & Full & RF & 0.981 & 0.962 & 0.973 & $+0.019$ & $+0.011$ \\
+1500 & $\infty$ & Full & LR & 0.981 & 0.935 & 0.987 & $+0.046$ & $+0.052$ \\
+1500 & $\infty$ & A & RF & 0.935 & 0.950 & 0.936 & $-0.015$ & $-0.014$ \\
+1500 & $\infty$ & A & LR & 0.924 & 0.844 & 0.914 & $+0.080$ & $+0.070$ \\
+1500 & $\infty$ & B & RF & 0.948 & 0.854 & 0.961 & $+0.093$ & $+0.106$ \\
+1500 & $\infty$ & B & LR & 0.885 & 0.819 & 0.875 & $+0.067$ & $+0.056$ \\
+1500 & $20$ & Full & RF & 0.941 & 0.878 & 0.944 & $+0.063$ & $+0.066$ \\
+1500 & $20$ & Full & LR & 0.890 & 0.862 & 0.892 & $+0.028$ & $+0.030$ \\
+1500 & $20$ & A & RF & 0.862 & 0.792 & 0.885 & $+0.070$ & $+0.093$ \\
+1500 & $20$ & A & LR & 0.847 & 0.758 & 0.840 & $+0.089$ & $+0.082$ \\
+1500 & $20$ & B & RF & 0.913 & 0.794 & 0.910 & $+0.118$ & $+0.116$ \\
+1500 & $20$ & B & LR & 0.837 & 0.784 & 0.831 & $+0.053$ & $+0.047$ \\
+1500 & $10$ & Full & RF & 0.896 & 0.829 & 0.886 & $+0.067$ & $+0.056$ \\
+1500 & $10$ & Full & LR & 0.821 & 0.762 & 0.816 & $+0.059$ & $+0.054$ \\
+1500 & $10$ & A & RF & 0.777 & 0.612 & 0.706 & $+0.164$ & $+0.094$ \\
+1500 & $10$ & A & LR & 0.737 & 0.563 & 0.715 & $+0.174$ & $+0.152$ \\
+1500 & $10$ & B & RF & 0.879 & 0.820 & 0.883 & $+0.059$ & $+0.063$ \\
+1500 & $10$ & B & LR & 0.833 & 0.761 & 0.836 & $+0.072$ & $+0.076$ \\
+1500 & $0$ & Full & RF & 0.624 & 0.512 & 0.661 & $+0.113$ & $+0.149$ \\
+1500 & $0$ & Full & LR & 0.562 & 0.474 & 0.594 & $+0.088$ & $+0.120$ \\
+1500 & $0$ & A & RF & 0.542 & 0.424 & 0.538 & $+0.118$ & $+0.114$ \\
+1500 & $0$ & A & LR & 0.488 & 0.406 & 0.492 & $+0.082$ & $+0.086$ \\
+1500 & $0$ & B & RF & 0.487 & 0.483 & 0.494 & $+0.004$ & $+0.011$ \\
+1500 & $0$ & B & LR & 0.505 & 0.489 & 0.467 & $+0.015$ & $-0.023$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Topo-4 median is the median $\mathrm{Macro\text{-}F1}$ of the $K=30$ subsets. Canonical is $\{s_{\mathrm{LCC}},\bar{C},E_{\mathrm{glob}},H_{k}\}$. Because $N_{c}$ and $s_{\mathrm{LCC}}$ are identically one on Group~A and are removed by the variance screen, that quartet retains three active columns per method there, and each of the $K=30$ random 4-subsets retains between two and four; the exact 2-versus-2 control of Panel~B therefore remains necessary. Spectral-4 is the four Laplacian descriptors after the variance screen. $\Delta$ is the named topological score minus Spectral-4. Groups: Full, all eight methods; A, NVG, HVG, STN, and OPN; B, RN, Correlation, and Segment. Finite $\mathrm{SNR}$ entries are in $\mathrm{dB}$.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\addtocounter{table}{-1}%
+\makeatletter
+\def\fnum@table{Table~S8 (continued).}%
+\renewcommand{\theHtable}{S8panelA1000}%
+\makeatother
+\caption{Panel~A, continued.}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{3pt}%
+\textit{Panel A, $N=1000$: Topo-4 median, a priori canonical quartet, and Spectral-4 ($K=30$ deterministic 4-subsets, seed 42).}\par
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccc ccccc@{}}
+\toprule
+$N$ & $\mathrm{SNR}$ & Group & Classifier & Topo-4 median & Spectral-4 & Canonical & $\Delta$ median & $\Delta$ canonical \\
+\midrule
+
+1000 & $\infty$ & Full & RF & 0.968 & 0.956 & 0.981 & $+0.013$ & $+0.025$ \\
+1000 & $\infty$ & Full & LR & 0.967 & 0.892 & 0.994 & $+0.075$ & $+0.102$ \\
+1000 & $\infty$ & A & RF & 0.944 & 0.911 & 0.962 & $+0.033$ & $+0.051$ \\
+1000 & $\infty$ & A & LR & 0.938 & 0.816 & 0.935 & $+0.122$ & $+0.119$ \\
+1000 & $\infty$ & B & RF & 0.912 & 0.838 & 0.936 & $+0.074$ & $+0.097$ \\
+1000 & $\infty$ & B & LR & 0.871 & 0.796 & 0.872 & $+0.075$ & $+0.076$ \\
+1000 & $20$ & Full & RF & 0.933 & 0.830 & 0.961 & $+0.103$ & $+0.132$ \\
+1000 & $20$ & Full & LR & 0.885 & 0.822 & 0.902 & $+0.064$ & $+0.080$ \\
+1000 & $20$ & A & RF & 0.853 & 0.752 & 0.895 & $+0.101$ & $+0.143$ \\
+1000 & $20$ & A & LR & 0.798 & 0.705 & 0.787 & $+0.093$ & $+0.082$ \\
+1000 & $20$ & B & RF & 0.888 & 0.719 & 0.900 & $+0.169$ & $+0.182$ \\
+1000 & $20$ & B & LR & 0.827 & 0.732 & 0.816 & $+0.095$ & $+0.084$ \\
+1000 & $10$ & Full & RF & 0.869 & 0.783 & 0.857 & $+0.086$ & $+0.074$ \\
+1000 & $10$ & Full & LR & 0.834 & 0.716 & 0.827 & $+0.118$ & $+0.111$ \\
+1000 & $10$ & A & RF & 0.753 & 0.547 & 0.746 & $+0.206$ & $+0.199$ \\
+1000 & $10$ & A & LR & 0.746 & 0.574 & 0.738 & $+0.172$ & $+0.164$ \\
+1000 & $10$ & B & RF & 0.838 & 0.732 & 0.814 & $+0.106$ & $+0.082$ \\
+1000 & $10$ & B & LR & 0.785 & 0.695 & 0.811 & $+0.090$ & $+0.116$ \\
+1000 & $0$ & Full & RF & 0.518 & 0.531 & 0.552 & $-0.013$ & $+0.021$ \\
+1000 & $0$ & Full & LR & 0.525 & 0.473 & 0.604 & $+0.051$ & $+0.131$ \\
+1000 & $0$ & A & RF & 0.436 & 0.433 & 0.413 & $+0.003$ & $-0.020$ \\
+1000 & $0$ & A & LR & 0.454 & 0.400 & 0.468 & $+0.054$ & $+0.068$ \\
+1000 & $0$ & B & RF & 0.397 & 0.365 & 0.423 & $+0.033$ & $+0.058$ \\
+1000 & $0$ & B & LR & 0.446 & 0.346 & 0.544 & $+0.100$ & $+0.198$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Topo-4 median is the median $\mathrm{Macro\text{-}F1}$ of the $K=30$ subsets. Canonical is $\{s_{\mathrm{LCC}},\bar{C},E_{\mathrm{glob}},H_{k}\}$. Because $N_{c}$ and $s_{\mathrm{LCC}}$ are identically one on Group~A and are removed by the variance screen, that quartet retains three active columns per method there, and each of the $K=30$ random 4-subsets retains between two and four; the exact 2-versus-2 control of Panel~B therefore remains necessary. Spectral-4 is the four Laplacian descriptors after the variance screen. $\Delta$ is the named topological score minus Spectral-4. Groups: Full, all eight methods; A, NVG, HVG, STN, and OPN; B, RN, Correlation, and Segment. Finite $\mathrm{SNR}$ entries are in $\mathrm{dB}$.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\addtocounter{table}{-1}%
+\makeatletter
+\def\fnum@table{Table~S8 (continued).}%
+\renewcommand{\theHtable}{S8panelA500}%
+\makeatother
+\caption{Panel~A, continued.}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{3pt}%
+\textit{Panel A, $N=500$: Topo-4 median, a priori canonical quartet, and Spectral-4 ($K=30$ deterministic 4-subsets, seed 42).}\par
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccc ccccc@{}}
+\toprule
+$N$ & $\mathrm{SNR}$ & Group & Classifier & Topo-4 median & Spectral-4 & Canonical & $\Delta$ median & $\Delta$ canonical \\
+\midrule
+
+500 & $\infty$ & Full & RF & 0.941 & 0.931 & 0.941 & $+0.011$ & $+0.011$ \\
+500 & $\infty$ & Full & LR & 0.933 & 0.816 & 0.947 & $+0.116$ & $+0.131$ \\
+500 & $\infty$ & A & RF & 0.883 & 0.872 & 0.861 & $+0.011$ & $-0.011$ \\
+500 & $\infty$ & A & LR & 0.885 & 0.760 & 0.861 & $+0.125$ & $+0.101$ \\
+500 & $\infty$ & B & RF & 0.816 & 0.756 & 0.840 & $+0.060$ & $+0.084$ \\
+500 & $\infty$ & B & LR & 0.749 & 0.723 & 0.758 & $+0.027$ & $+0.036$ \\
+500 & $20$ & Full & RF & 0.837 & 0.791 & 0.849 & $+0.046$ & $+0.058$ \\
+500 & $20$ & Full & LR & 0.809 & 0.737 & 0.800 & $+0.072$ & $+0.063$ \\
+500 & $20$ & A & RF & 0.796 & 0.693 & 0.812 & $+0.103$ & $+0.119$ \\
+500 & $20$ & A & LR & 0.754 & 0.642 & 0.793 & $+0.112$ & $+0.151$ \\
+500 & $20$ & B & RF & 0.745 & 0.647 & 0.783 & $+0.099$ & $+0.136$ \\
+500 & $20$ & B & LR & 0.709 & 0.589 & 0.691 & $+0.120$ & $+0.102$ \\
+500 & $10$ & Full & RF & 0.779 & 0.726 & 0.770 & $+0.053$ & $+0.043$ \\
+500 & $10$ & Full & LR & 0.703 & 0.637 & 0.640 & $+0.066$ & $+0.003$ \\
+500 & $10$ & A & RF & 0.659 & 0.471 & 0.634 & $+0.188$ & $+0.163$ \\
+500 & $10$ & A & LR & 0.631 & 0.439 & 0.602 & $+0.193$ & $+0.164$ \\
+500 & $10$ & B & RF & 0.750 & 0.633 & 0.743 & $+0.117$ & $+0.109$ \\
+500 & $10$ & B & LR & 0.683 & 0.580 & 0.673 & $+0.103$ & $+0.093$ \\
+500 & $0$ & Full & RF & 0.460 & 0.432 & 0.424 & $+0.028$ & $-0.008$ \\
+500 & $0$ & Full & LR & 0.451 & 0.483 & 0.403 & $-0.032$ & $-0.079$ \\
+500 & $0$ & A & RF & 0.366 & 0.362 & 0.340 & $+0.004$ & $-0.022$ \\
+500 & $0$ & A & LR & 0.377 & 0.270 & 0.339 & $+0.106$ & $+0.069$ \\
+500 & $0$ & B & RF & 0.355 & 0.365 & 0.368 & $-0.010$ & $+0.003$ \\
+500 & $0$ & B & LR & 0.377 & 0.364 & 0.348 & $+0.014$ & $-0.016$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Topo-4 median is the median $\mathrm{Macro\text{-}F1}$ of the $K=30$ subsets. Canonical is $\{s_{\mathrm{LCC}},\bar{C},E_{\mathrm{glob}},H_{k}\}$. Because $N_{c}$ and $s_{\mathrm{LCC}}$ are identically one on Group~A and are removed by the variance screen, that quartet retains three active columns per method there, and each of the $K=30$ random 4-subsets retains between two and four; the exact 2-versus-2 control of Panel~B therefore remains necessary. Spectral-4 is the four Laplacian descriptors after the variance screen. $\Delta$ is the named topological score minus Spectral-4. Groups: Full, all eight methods; A, NVG, HVG, STN, and OPN; B, RN, Correlation, and Segment. Finite $\mathrm{SNR}$ entries are in $\mathrm{dB}$.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\addtocounter{table}{-1}%
+\makeatletter
+\def\fnum@table{Table~S8 (continued).}%
+\renewcommand{\theHtable}{S8panelB}%
+\makeatother
+\caption{Panel~B.}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{2.5pt}%
+\textit{Panel B: Group A, Visibility (NVG, HVG), and Transition (STN, OPN) at $N=1500$.}\par
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccc *{9}{c}@{}}
+\toprule
+$\mathrm{SNR}$ & Family & Classifier & Topo-all & Topo-2 & A priori & Spectral-2 & $\lambda_{2}(G)$ & $\lambda_{\max}$ & $\Delta$ & \% above & Pairs \\
+\midrule
+$\infty$ & Group A & RF & 0.969 & 0.924 & 0.904 & 0.962 & 0.903 & 0.895 & $-0.038$ & 0.0 & 28 \\
+$\infty$ & Group A & LR & 0.968 & 0.897 & 0.888 & 0.851 & 0.704 & 0.779 & $+0.046$ & 89.3 & 28 \\
+$20$ & Group A & RF & 0.913 & 0.820 & 0.886 & 0.814 & 0.774 & 0.594 & $+0.006$ & 53.6 & 28 \\
+$20$ & Group A & LR & 0.872 & 0.807 & 0.817 & 0.765 & 0.655 & 0.654 & $+0.042$ & 67.9 & 28 \\
+$10$ & Group A & RF & 0.843 & 0.725 & 0.680 & 0.587 & 0.628 & 0.433 & $+0.138$ & 89.3 & 28 \\
+$10$ & Group A & LR & 0.815 & 0.709 & 0.685 & 0.530 & 0.474 & 0.424 & $+0.179$ & 92.9 & 28 \\
+$0$ & Group A & RF & 0.634 & 0.431 & 0.424 & 0.420 & 0.366 & 0.307 & $+0.011$ & 57.1 & 28 \\
+$0$ & Group A & LR & 0.599 & 0.443 & 0.395 & 0.392 & 0.388 & 0.277 & $+0.051$ & 75.0 & 28 \\
+\midrule
+$\infty$ & Visibility & RF & 0.962 & 0.872 & 0.906 & 0.760 & 0.564 & 0.619 & $+0.112$ & 89.3 & 28 \\
+$\infty$ & Visibility & LR & 0.960 & 0.836 & 0.899 & 0.657 & 0.489 & 0.521 & $+0.180$ & 96.4 & 28 \\
+$\infty$ & Transition & RF & 0.641 & 0.641 & 0.641 & 0.958 & 0.864 & 0.876 & $-0.317$ & 0.0 & 28 \\
+$\infty$ & Transition & LR & 0.629 & 0.619 & 0.598 & 0.755 & 0.578 & 0.710 & $-0.137$ & 0.0 & 28 \\
+$20$ & Visibility & RF & 0.900 & 0.806 & 0.879 & 0.600 & 0.385 & 0.446 & $+0.206$ & 96.4 & 28 \\
+$20$ & Visibility & LR & 0.874 & 0.781 & 0.872 & 0.517 & 0.382 & 0.376 & $+0.264$ & 96.4 & 28 \\
+$20$ & Transition & RF & 0.565 & 0.476 & 0.484 & 0.765 & 0.736 & 0.589 & $-0.289$ & 0.0 & 28 \\
+$20$ & Transition & LR & 0.540 & 0.443 & 0.451 & 0.650 & 0.544 & 0.505 & $-0.207$ & 0.0 & 28 \\
+$10$ & Visibility & RF & 0.833 & 0.677 & 0.643 & 0.441 & 0.351 & 0.295 & $+0.236$ & 96.4 & 28 \\
+$10$ & Visibility & LR & 0.837 & 0.684 & 0.649 & 0.421 & 0.283 & 0.366 & $+0.263$ & 92.9 & 28 \\
+$10$ & Transition & RF & 0.403 & 0.385 & 0.429 & 0.474 & 0.469 & 0.317 & $-0.089$ & 0.0 & 28 \\
+$10$ & Transition & LR & 0.445 & 0.377 & 0.375 & 0.396 & 0.382 & 0.292 & $-0.019$ & 32.1 & 28 \\
+$0$ & Visibility & RF & 0.610 & 0.439 & 0.426 & 0.238 & 0.209 & 0.125 & $+0.202$ & 100.0 & 28 \\
+$0$ & Visibility & LR & 0.597 & 0.466 & 0.373 & 0.241 & 0.199 & 0.146 & $+0.225$ & 100.0 & 28 \\
+$0$ & Transition & RF & 0.067 & 0.067 & 0.067 & 0.359 & 0.327 & 0.264 & $-0.293$ & 0.0 & 21 \\
+$0$ & Transition & LR & 0.067 & 0.067 & 0.064 & 0.307 & 0.302 & 0.226 & $-0.241$ & 0.0 & 21 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Group~A pools NVG, HVG, STN, and OPN. Topo-all is every topological column that survives the variance screen. Topo-2 is the median $\mathrm{Macro\text{-}F1}$ of the active descriptor-type pairs: $28$ for Group~A at every SNR, $28$ for a family when eight columns survive, and $21$ for Transition at $0\,\mathrm{dB}$. A priori is the single pair $\{\bar{C},H_{k}\}$; its gap to Spectral-2 tracks the Topo-2 median (Visibility RF $+0.146\to+0.189$; Transition RF $-0.316\to-0.293$). Spectral-2 is $\{\lambda_{2}(G),\lambda_{\max}\}$. $\Delta$ is Topo-2 minus Spectral-2. \% above is the percentage of pairs strictly above Spectral-2. $\lambda_{2}(G)$ and $\lambda_{\max}$ are the single-descriptor scores.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\addtocounter{table}{-1}%
+\makeatletter
+\def\fnum@table{Table~S8 (continued).}%
+\renewcommand{\theHtable}{S8panelC}%
+\makeatother
+\caption{Panels~C and~D.}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{4pt}%
+\textit{Panel C: Analytical correlation bound and empirical Correlation summaries ($L=20$, $\theta_{c}=0.75$, $n=160$ series).}\par
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cc cccc@{}}
+\toprule
+$N$ & $\mathrm{SNR}$ & $\rho_{\max}$ & Empirical p95 & Sample maximum & Mean edge density \\
+\midrule
+500 & $\infty$ & 1.000 & 0.983 & 1.000 & 0.409 \\
+500 & $20$ & 0.990 & 0.921 & 0.996 & 0.315 \\
+500 & $10$ & 0.909 & 0.718 & 0.972 & 0.083 \\
+500 & $0$ & 0.500 & 0.418 & 0.868 & 0.001 \\
+1000 & $\infty$ & 1.000 & 0.984 & 1.000 & 0.406 \\
+1000 & $20$ & 0.990 & 0.920 & 0.996 & 0.309 \\
+1000 & $10$ & 0.909 & 0.714 & 0.985 & 0.079 \\
+1000 & $0$ & 0.500 & 0.422 & 0.913 & 0.001 \\
+1500 & $\infty$ & 1.000 & 0.984 & 1.000 & 0.408 \\
+1500 & $20$ & 0.990 & 0.922 & 0.998 & 0.308 \\
+1500 & $10$ & 0.909 & 0.720 & 0.980 & 0.082 \\
+1500 & $0$ & 0.500 & 0.422 & 0.902 & 0.001 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize $\rho_{\max}=\mathrm{SNR}_{\mathrm{lin}}/(1+\mathrm{SNR}_{\mathrm{lin}})$ with $\mathrm{SNR}_{\mathrm{lin}}=10^{\mathrm{SNR}_{\mathrm{dB}}/10}$ (main-text Eq.~(10)); the clean-series limit is $1$. The empirical columns summarize every window pair.\par}
+\vspace{0.45em}
+\textit{Panel D: Variable topological and spectral columns retained at $N=1500$ after the variance screen.}\par
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccc@{}}
+\toprule
+$\mathrm{SNR}$ & Method & Topological columns & Spectral columns \\
+\midrule
+$\infty$ & NVG & 8 & 4 \\
+$\infty$ & HVG & 8 & 4 \\
+$\infty$ & STN & 7 & 4 \\
+$\infty$ & OPN & 8 & 4 \\
+$20$ & NVG & 8 & 4 \\
+$20$ & HVG & 8 & 4 \\
+$20$ & STN & 7 & 4 \\
+$20$ & OPN & 8 & 4 \\
+$10$ & NVG & 8 & 4 \\
+$10$ & HVG & 8 & 4 \\
+$10$ & STN & 7 & 4 \\
+$10$ & OPN & 7 & 4 \\
+$0$ & NVG & 8 & 4 \\
+$0$ & HVG & 8 & 4 \\
+$0$ & STN & 7 & 4 \\
+$0$ & OPN & 0 & 4 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Topological columns exclude the two connectivity constants $N_{c}$ and $s_{\mathrm{LCC}}$, which are removed at every SNR because they are identically one on these connected graphs. OPN retains zero variable topological columns at $0\,\mathrm{dB}$ because each of the eight is finite and constant (variance $\le 10^{-12}$), not because of a non-finite entry. On all $48$ Group~A method-cells, $\max\lvert\lambda_{2}(G)-\lambda_{2}(\mathrm{LCC})\rvert=\max\lvert\lambda_{2}(G)-\tilde{\lambda}_{2}\rvert=0$.\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\addtocounter{table}{-1}%
+\makeatletter
+\def\fnum@table{Table~S8 (continued).}%
+\renewcommand{\theHtable}{S8panelE}%
+\makeatother
+\caption{Panel~E.}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.05}%
+\setlength{\tabcolsep}{4pt}%
+\textit{Panel E1: unmatched kNN at $N=1500$. $\Delta$ is Topo-only minus Spectral-4.}\par
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccccc@{}}
+\toprule
+$\mathrm{SNR}$ & Classifier & Topo-only & Spectral-4 & $\Delta$ & \# topo cols \\
+\midrule
+$\infty$ & RF & 0.844 & 0.596 & $+0.247$ & 10 \\
+$\infty$ & LR & 0.808 & 0.417 & $+0.391$ & 10 \\
+$20$ & RF & 0.687 & 0.601 & $+0.085$ & 8 \\
+$20$ & LR & 0.609 & 0.336 & $+0.273$ & 8 \\
+$10$ & RF & 0.396 & 0.489 & $-0.093$ & 8 \\
+$10$ & LR & 0.407 & 0.333 & $+0.074$ & 8 \\
+$0$ & RF & 0.273 & 0.347 & $-0.074$ & 8 \\
+$0$ & LR & 0.298 & 0.318 & $-0.020$ & 8 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Matched quartets were not enumerated for this single method, so the curve in Fig.~S10(a) is this unmatched gap. \# topo cols is the number of topological columns that survive the variance screen: $10$ on clean series and $8$ at $20$, $10$, and $0\,\mathrm{dB}$. At $10$ and $0\,\mathrm{dB}$ the comparison is therefore unmatched in cardinality ($8$ topological versus $4$ spectral columns) and is conservative for the RF sign reversal: Spectral-4 still exceeds Topo-only despite half the active dimension.\par}
+\vspace{0.55em}
+\textit{Panel E2: Group~B spectral sub-ablation at $N=1500$, Random Forest.}\par
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+$\mathrm{SNR}$ & Spectral-4 & Without $\lambda_{2}(G)$ & Only $\lambda_{2}(G)$ & \# $\lambda_{2}(G)$ cols \\
+\midrule
+$\infty$ & 0.854 & 0.854 & 0.542 & 3 \\
+$20$ & 0.794 & 0.755 & 0.504 & 3 \\
+$10$ & 0.820 & 0.764 & 0.314 & 2 \\
+$0$ & 0.483 & 0.419 & 0.134 & 2 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize Without $\lambda_{2}(G)$ drops the global Fiedler column and keeps the other spectral descriptors. \# $\lambda_{2}(G)$ cols counts the active global-Fiedler columns: $3$ at $\infty$ and $20\,\mathrm{dB}$, and $2$ at $10$ and $0\,\mathrm{dB}$.\par}
+}
+\end{table}
+
+\input{generated/table_s9.tex}
+
+\begin{table}[pos=htbp]
+\caption{BROJA finite-sample controls on the primary $R=20$ cell and the $R=60$ replica (RQ2).
+Panel~A reports the smaller unique atom of each global pair and the family unique atom of one-versus-rest, together with joint mutual information. $\bar U$ and $\bar I$ are label-permutation means at $B=500$; $\Delta U$ is the excess of the observed unique atom over that mean; $p_{\mathrm{H}}$ denotes the Holm-adjusted probability $p_{\mathrm{holm}}$ of the unique atom inside its block. The same $p_{\mathrm{H}}$ applies to $I$ on every row of this panel.
+Panel~B reports joint information, synergy, and $S/I$ for the four macro-groups. $p_{\mathrm{H}}$ is $p_{\mathrm{holm}}$ for $S$.
+The primary manuscript cell remains $R=20$. Panel~C is continued.}
+\label{tab:S10}
+{\footnotesize
+\renewcommand{\arraystretch}{1.05}%
+{\raggedright\textit{Panel A: Global pairs and one-versus-rest. $U$ is $\min(U_{i},U_{j})$ for a pair and $U_{i}$ for one-versus-rest. Bits.}\par}
+\vspace{0.25em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Scope & $U_{20}$ & $\bar U_{20}$ & $\Delta U_{20}$ & $p_{\mathrm{H}}$ & $U_{60}$ & $\bar U_{60}$ & $\Delta U_{60}$ & $I_{20}$ & $\bar I_{20}$ & $I_{60}$ & $\bar I_{60}$ \\
+\midrule
+Visibility--Proximity & 0.660 & 0.049 & 0.611 & 0.012 & 0.615 & 0.015 & 0.600 & 1.945 & 0.294 & 1.898 & 0.093 \\
+Visibility--Transition & 0.119 & 0.022 & 0.098 & 0.012 & 0.156 & 0.007 & 0.149 & 1.393 & 0.148 & 1.445 & 0.045 \\
+Visibility--Similarity & 0.574 & 0.043 & 0.531 & 0.012 & 0.566 & 0.014 & 0.552 & 1.852 & 0.261 & 1.890 & 0.081 \\
+Proximity--Transition & 0.567 & 0.046 & 0.522 & 0.012 & 0.505 & 0.015 & 0.490 & 1.793 & 0.271 & 1.748 & 0.094 \\
+Proximity--Similarity & 0.632 & 0.048 & 0.584 & 0.012 & 0.584 & 0.016 & 0.568 & 1.763 & 0.289 & 1.712 & 0.093 \\
+Transition--Similarity & 0.613 & 0.044 & 0.568 & 0.012 & 0.573 & 0.014 & 0.559 & 1.839 & 0.285 & 1.836 & 0.091 \\
+\addlinespace[2pt]
+Visibility vs.\ rest & 0.555 & 0.047 & 0.508 & 0.008 & 0.565 & 0.015 & 0.550 & 1.827 & 0.230 & 1.851 & 0.070 \\
+Proximity vs.\ rest & 0.596 & 0.058 & 0.538 & 0.008 & 0.529 & 0.019 & 0.510 & 1.867 & 0.289 & 1.839 & 0.094 \\
+Transition vs.\ rest & 0.526 & 0.049 & 0.477 & 0.008 & 0.558 & 0.016 & 0.542 & 1.669 & 0.230 & 1.726 & 0.069 \\
+Similarity vs.\ rest & 0.532 & 0.052 & 0.480 & 0.008 & 0.509 & 0.017 & 0.492 & 1.824 & 0.264 & 1.890 & 0.082 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+{\raggedright\textit{Panel B: Macro-group synergy. $p_{\mathrm{H}}$ denotes $p_{\mathrm{holm}}$ on $S$. Percentages are $S/I$.}\par}
+\vspace{0.25em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Group & Pair & $I_{20}$ & $S_{20}$ & $S/I$ & $\bar S_{20}$ & $p_{\mathrm{H}}$ & $I_{60}$ & $S_{60}$ & $S/I$ & $\bar S_{60}$ & $p_{\mathrm{H}}$ \\
+\midrule
+Stochastic & Vis.--Prox. & 1.341 & 0.052 & 3.9\% & 0.130 & 1.000 & 1.339 & 0.082 & 6.1\% & 0.041 & 0.040 \\
+ & Vis.--Trans. & 1.244 & 0.041 & 3.3\% & 0.102 & 1.000 & 1.268 & 0.035 & 2.7\% & 0.040 & 1.000 \\
+ & Vis.--Sim. & 1.275 & 0.028 & 2.2\% & 0.108 & 1.000 & 1.200 & 0.200 & 16.7\% & 0.040 & 0.012 \\
+ & Prox.--Trans. & 1.044 & 0.084 & 8.1\% & 0.096 & 1.000 & 0.982 & 0.043 & 4.3\% & 0.034 & 0.822 \\
+ & Prox.--Sim. & 1.361 & 0.064 & 4.7\% & 0.119 & 1.000 & 1.307 & 0.039 & 3.0\% & 0.041 & 1.000 \\
+ & Trans.--Sim. & 1.321 & 0.111 & 8.4\% & 0.120 & 1.000 & 1.265 & 0.024 & 1.9\% & 0.039 & 1.000 \\
+\addlinespace[2pt]
+Chaotic flows & Vis.--Prox. & 0.434 & 0.077 & 17.8\% & 0.122 & 1.000 & 0.267 & 0.046 & 17.3\% & 0.032 & 0.443 \\
+ & Vis.--Trans. & 0.428 & 0.267 & 62.4\% & 0.121 & 0.110 & 0.200 & 0.051 & 25.6\% & 0.032 & 0.443 \\
+ & Vis.--Sim. & 0.495 & 0.075 & 15.2\% & 0.116 & 1.000 & 0.628 & 0.017 & 2.7\% & 0.031 & 0.758 \\
+ & Prox.--Trans. & 0.556 & 0.199 & 35.9\% & 0.125 & 0.419 & 0.329 & 0.109 & 33.0\% & 0.033 & 0.032 \\
+ & Prox.--Sim. & 0.812 & 0.372 & 45.8\% & 0.119 & 0.036 & 0.791 & 0.180 & 22.7\% & 0.034 & 0.012 \\
+ & Trans.--Sim. & 0.679 & 0.259 & 38.2\% & 0.123 & 0.255 & 0.713 & 0.102 & 14.3\% & 0.033 & 0.020 \\
+\addlinespace[2pt]
+Discrete maps & Vis.--Prox. & 1.585 & 0.000 & 0.0\% & 0.149 & 1.000 & 1.585 & 0.000 & 0.0\% & 0.041 & 1.000 \\
+ & Vis.--Trans. & 1.088 & 0.096 & 8.9\% & 0.150 & 1.000 & 0.988 & 0.055 & 5.6\% & 0.041 & 1.000 \\
+ & Vis.--Sim. & 1.460 & 0.066 & 4.5\% & 0.151 & 1.000 & 1.425 & 0.031 & 2.2\% & 0.039 & 1.000 \\
+ & Prox.--Trans. & 1.585 & 0.000 & 0.0\% & 0.097 & 1.000 & 1.585 & 0.000 & 0.0\% & 0.028 & 1.000 \\
+ & Prox.--Sim. & 1.585 & 0.000 & 0.0\% & 0.046 & 1.000 & 1.585 & 0.000 & 0.0\% & 0.018 & 1.000 \\
+ & Trans.--Sim. & 1.518 & 0.120 & 7.9\% & 0.102 & 1.000 & 1.552 & 0.045 & 2.9\% & 0.039 & 1.000 \\
+\addlinespace[2pt]
+Structured & Vis.--Prox. & 0.309 & 0.188 & 60.8\% & 0.125 & 1.000 & 0.179 & 0.065 & 36.1\% & 0.032 & 0.479 \\
+ & Vis.--Trans. & 0.184 & 0.165 & 89.6\% & 0.121 & 1.000 & 0.114 & 0.037 & 31.9\% & 0.030 & 1.000 \\
+ & Vis.--Sim. & 0.180 & 0.145 & 80.6\% & 0.122 & 1.000 & 0.126 & 0.048 & 38.2\% & 0.033 & 0.988 \\
+ & Prox.--Trans. & 0.225 & 0.104 & 46.3\% & 0.117 & 1.000 & 0.125 & 0.026 & 21.1\% & 0.032 & 1.000 \\
+ & Prox.--Sim. & 0.277 & 0.156 & 56.2\% & 0.126 & 1.000 & 0.127 & 0.029 & 22.7\% & 0.032 & 1.000 \\
+ & Trans.--Sim. & 0.132 & 0.097 & 73.5\% & 0.117 & 1.000 & 0.037 & 0.014 & 37.9\% & 0.032 & 1.000 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+{\raggedleft Panels~C and~D and notes continued on the next page\par}
+}
+\end{table}
+
+\begin{table}[pos=htbp]
+\centering
+\addtocounter{table}{-1}%
+\makeatletter
+\def\fnum@table{Table~S10 (continued).}%
+\renewcommand{\theHtable}{S10continued}%
+\makeatother
+\caption{Panel~C. Regularized Gaussian $\Omega$ at $R=60$ compared with the $R=20$ values of Table~\ref{tab:S5} (Panel~C), which are cited and not recomputed.}
+\vspace{0.4em}
+{\footnotesize
+\renewcommand{\arraystretch}{1.05}%
+{\raggedright\textit{Panel C: $\Omega$ from $R=20$ (Table~\ref{tab:S5}) to $R=60$. The interval and both probabilities are the $R=60$ values. Mode~A is the global PC1; Mode~B refits PC1 inside each macro-group.}\par}
+\vspace{0.25em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrcrl@{}}
+\toprule
+Mode & Scope & $\Omega_{20}$ & $\Omega_{60}$ & $95\%$ CI & $p_{\mathrm{perm}}$ & $p_{\mathrm{holm}}$ \\
+\midrule
+A & Global & $+0.459$ & $+0.401$ & $[0.322,\,0.490]$ & $0.001$ & $0.017$ \\
+A & Stochastic & $+2.065$ & $+1.767$ & $[1.495,\,2.004]$ & $0.001$ & $0.017$ \\
+A & Chaotic flows & $+0.001$ & $+0.033$ & $[-0.003,\,0.082]$ & $0.001$ & $0.017$ \\
+A & Discrete maps & $+0.139$ & $-0.025$ & $[-0.162,\,0.101]$ & $0.001$ & $0.017$ \\
+A & Structured & $+0.001$ & $-0.002$ & $[-0.039,\,0.021]$ & $0.227$ & $1.000$ \\
+\midrule
+B & Stochastic & $+1.138$ & $+1.523$ & $[1.273,\,1.747]$ & $0.001$ & $0.004$ \\
+B & Chaotic flows & $+0.812$ & $+1.033$ & $[0.821,\,1.262]$ & $0.001$ & $0.004$ \\
+B & Discrete maps & $+1.691$ & $+1.735$ & $[1.613,\,1.885]$ & $0.001$ & $0.004$ \\
+B & Structured & $+0.270$ & $+0.221$ & $[0.054,\,0.436]$ & $0.001$ & $0.004$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+{\raggedright\footnotesize
+(a)~Panel~A. $\bar U$ for a global pair is the permutation mean of $\min(U_{i},U_{j})$, not the null of whichever atom is smaller. Visibility--Transition has $U_{j}=0.119$ bits against its own null mean of $0.029$ bits; the pair minimum in Panel~A has null mean $0.022$ bits. Every global and one-versus-rest unique atom, and every joint $I$ in that panel, satisfies $p_{\mathrm{holm}}\le 0.012$ at both sample sizes. Global and one-versus-rest synergy lie below their null means.
+(b)~Panel~B. A structured or chaotic pair is retained only when both $I$ and $S$ clear $q_{95}$ and Holm at $R=20$ and at $R=60$. Proximity--Similarity in chaotic flows is the only such pair. Proximity--Transition, Transition--Similarity, and stochastic Visibility--Similarity clear $S$ at $R=60$ only.
+(c)~Panel~C. All nine $R=60$ scopes use the Wishart branch. The column-wise permutation test of $\Omega$ contrasts complete independence, not exclusion of zero by the bootstrap interval. That is why Chaotic flows and Discrete maps in Mode~A have $p_{\mathrm{holm}}=0.017$ at $R=60$ while both intervals cover zero. Individual regimes with $p_{\mathrm{holm}}<0.05$ at $R=60$ (Mode~A, $m=17$) are correlated ARMA ($\Omega=+0.213$, interval $[0.085,\,0.395]$, which excludes zero), antipersistent fBm ($\Omega=+0.370$), the weak logistic map ($\Omega=+0.060$), and regime switching ($\Omega=-0.050$). The weak-logistic and regime-switching intervals cross zero. Persistent fBm ($\Omega=-0.011$, $p_{\mathrm{holm}}=0.764$) and R\"ossler ($\Omega=-0.008$, $p_{\mathrm{holm}}=0.923$) do not pass.\par}
+}
+\end{table}
+
+\input{generated/table_s10_state27.tex}
+\input{generated/table_s11_tau.tex}
+\input{generated/table_s12_decimation.tex}
+\input{generated/table_s13_timing.tex}
+
+\FloatBarrier
+\section{Supplementary Figures}
+\label{sec:S6}
+Figs.~\ref{fig:S1}--\ref{fig:S12} collect the supplementary graphics cited from the main text, ordered by audit block: RQ1 geometry, descriptor profiles, separability, and confusion; RQ2 information atoms and the BROJA permutation null; RQ3 surrogate classification and the leakage and finite-sample controls; RQ4 family-level invariance; and RQ5 logistic phase maps and causal controls.
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S1.pdf}
+\caption{Macro-group geometry and magnified overlap on the principal-component plane, companion to main-text Fig.~2(a).
+Same principal-component analysis (PCA) of the sanitized, standardized 105-descriptor matrix at the primary cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$, $n=240$).
+PC1 and PC2 explain $32.5\%$ and $17.8\%$ of the variance; light crosshairs mark the origin.
+Marker shape encodes the Section~2.2 macro-group: circle, stochastic processes; triangle, chaotic flows; square, discrete maps; diamond, structured.
+(a)~Macro-group scores, Gaussian $95\%$ ellipses ($\chi^{2}$ scaling; dispersed groups clipped by the frame), centroids, a dashed rectangle magnified in (b), and four-group Silhouette on the standardized 105 descriptors (distinct from the 12-regime Silhouette $\approx0.25$ in Fig.~2(a)).
+(b)~Fig.~2(a) regime palette in that window: overlap among continuous chaotic flows, correlated ARMA, quasiperiodic, and regime switching, and the band joining Brownian motion and persistent fractional Brownian motion (fBm).
+Persistent-fBm ellipse dashed as in Fig.~2(a); antipersistent-fBm points without an ellipse at lower right.}
+\label{fig:S1}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S7.pdf}
+\caption{Mean standardized descriptor profile by regime at the primary evaluation cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$, $n=240$).
+Each of the 105 active descriptors is converted to a $z$-score across the $n=240$ trajectories, with zero mean and unit population variance (divisor $240$), and those $z$-scores are then averaged over the $R=20$ realizations of each regime.
+Rows are the 12 regimes in main-text Table~1 order.
+Columns are the sanitized active descriptors of main-text Section~2.4, in the within-method order of main-text Table~3, grouped left to right into Visibility (24; natural visibility graph, NVG, 12; horizontal visibility graph, HVG, 12), Proximity (28; recurrence network, RN, 14; $k$-nearest neighbor, kNN, 14), Transition (26; state transition network, STN, 13; ordinal partition network, OPN, 13), and Similarity (27; Correlation, 13; Segment, 14).
+Thick solid lines separate the four families; thin dashed lines separate sibling methods.
+Individual descriptor ticks are omitted.
+Color is a diverging blue--white--red scale centered at zero and truncated to $[-2,\,2]$; triangular tips mark mean $z$-scores outside that interval.
+The observed range of this $12\times 105$ matrix is $[-3.316,\,3.279]$.
+Companion to the unsupervised geometry in main-text Section~3.1.}
+\label{fig:S2}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S2.pdf}
+\caption{Clean-panel separability and degree--cohesion profiles of the five \emph{a priori} critical pairs (main-text Table~1, Panel~B).
+(a)~Pairwise Silhouette and pairwise Fisher ratio (Eq.~\eqref{eq:S32}) on the clean geometry panel ($N=1500$, $\mathrm{SNR}=\infty$, $R=30$ per regime; Table~S1).
+The Fisher ratio uses a logarithmic horizontal axis.
+Marker color is the view and marker shape is the pair, with the shapes of main-text Fig.~3(a): circle, (Correlated ARMA, Lorenz flow); square, (Lorenz flow, R\"ossler flow); diamond, (Persistent fBm, Brownian motion); triangle up, (Weak logistic map, Full logistic map); triangle down, (Regime switching, Quasiperiodic).
+Within a row, views stack from top to bottom as Visibility, Proximity, Transition, Similarity, and Full.
+Each coordinate is one ensemble statistic on the standardized descriptors of that view ($n=60$ per pair; $24$, $28$, $26$, $27$, and $105$ descriptors).
+Full lies to the right of the family views because $F_{ab}$ scales with the descriptor count; the rank correlation is reported in main-text Section~4.1.
+(b)~$\mathrm{CV}_{k}$ (degree coefficient of variation), $H_{k}$ (Shannon entropy of the degree, in nats), $\gamma_{k}$ (unbiased degree skewness), and $\bar{C}$ (mean clustering; main-text Table~3) for the nine regimes in those pairs.
+Each realization is the arithmetic mean of NVG, HVG, RN, and kNN ($R=30$).
+The box is the interquartile range, the center line the median, whiskers the farthest observation within $1.5$ IQR, and open circles the points beyond that fence.
+Regime colors follow main-text Fig.~2(a), with Lorenz flow placed once between its two partners.
+Family-level confusion aligned with this geometry is Fig.~\ref{fig:S5}.}
+\label{fig:S3}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/Figure_S8.pdf}
+\caption{Single-family Random Forest confusion at the primary evaluation cell.
+Row-normalized out-of-fold confusion (recall, \%) of the Random Forest (RF) on each time-series-to-graph (TS2G) family at the primary evaluation cell ($N=1500$, signal-to-noise ratio $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$ realizations per regime, $n=240$ trajectories), from stratified 5-fold cross-validation (seed~42) on the sanitized per-family descriptors of main-text Section~2.4.
+(a)~Visibility (24 descriptors), (b)~Proximity (28), (c)~Transition (26), and (d)~Similarity (27).
+Axis abbreviations: fBm, fractional Brownian motion; ARMA, autoregressive moving average.
+Rows are the true regime and columns the predicted regime, numbered 1--12 in main-text Table~1 order; each row sums to 100\%, with $R=20$ realizations per regime yielding exact integer multiples of 5\% without rounding; blank cells denote 0\%; all four panels share one sequential blue scale from 0 to 100\% recall.
+Companion to the full-matrix RF in main-text Fig.~2(b), source of the 12-class mutual confusion rates plotted in Fig.~\ref{fig:S5}(a), and paired with the family and full-matrix $\mathrm{Macro\text{-}F1}$ scores in main-text Table~4 (Panel~A).}
+\label{fig:S4}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S3.pdf}
+\caption{Family-level confusion aligned with clean geometry, and the Logistic Regression versus Random Forest gap, for the five \emph{a priori} critical pairs (main-text Table~1, Panel~B).
+(a)~Symmetric mutual confusion rate $c_{ab}$ (Eq.~\eqref{eq:S33}) of the 12-class Random Forest at the primary cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$; family matrices in Fig.~S4) against pairwise Silhouette on the clean geometry panel ($N=1500$, $\mathrm{SNR}=\infty$, $R=30$; Table~S1).
+Marker color is the view and marker shape is the pair, with the shapes of main-text Fig.~3(a).
+Full is excluded.
+The rank correlations and the extreme cells are reported in main-text Section~4.1.
+(b)~Signed gaps $\Delta\mathrm{F1}_{\mathrm{LR}-\mathrm{RF}}=\mathrm{F1}_{\mathrm{LR}}-\mathrm{F1}_{\mathrm{RF}}$ and $\Delta\mathrm{AUROC}_{\mathrm{LR}-\mathrm{RF}}=\mathrm{AUROC}_{\mathrm{LR}}-\mathrm{AUROC}_{\mathrm{RF}}$ on the isolated two-class probes at the same primary cell.
+The maps cover Visibility, Proximity, Transition, and Similarity.
+Each entry subtracts the three-decimal scores in the underlying evaluation records summarized in main-text Table~4 (Panel~B), including the LR $\mathrm{AUROC}$ column of those records.
+The two heatmaps share one asymmetric diverging color scale centered at zero.
+Bold entries mark $|\Delta|\ge 0.03$.}
+\label{fig:S5}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S4.pdf}
+\caption{Minimum mutual information (MMI) partial information decomposition (PID) atoms at the primary evaluation cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$, $n=240$), companion to main-text Fig.~4(a) and Table~S4 (Panel~A).
+Each bar is the joint mutual information $I(X_{i},X_{j};Y)=R+U_{i}+U_{j}+S$ (Eq.~(S25)), with redundancy given by the MMI estimator $R_{\mathrm{MMI}}=\min\{I(X_{i};Y),\,I(X_{j};Y)\}$ (Eq.~(S26)).
+$U_{i}$ and $U_{j}$ are the unique atoms of the first- and second-named family, and $S$ is synergy.
+Vis., Prox., Trans., and Sim.\ denote Visibility, Proximity, Transition, and Similarity.
+The tag on each bar names the unique atom that Eq.~(S26) sets to zero.
+(a)~Baseline MMI.
+$I(X_{i};Y)$, $I(X_{j};Y)$, and $I(X_{i},X_{j};Y)$ are estimated from out-of-fold (OOF) predictive entropies of L2-regularized logistic regression (LR) on the full descriptor space of each family.
+Redundancy is high ($R=2.465$--$2.670$ bits) on a high joint mutual information ($I=2.905$--$3.041$ bits), and one unique atom is $0.000$ in every pair.
+(b)~Discrete MMI on the shared family PC1 (first principal component), cut into three equiprobable quantiles.
+This is the discretization used for global BROJA PID in main-text Fig.~4(a), so the joint mutual information matches those global bars ($I=1.393$--$1.945$ bits) and the vertical range is the same as Fig.~4(a).
+The dashed line is $\log_{2}3\approx 1.585$ bits, the upper bound on the marginal entropy of one quantized family.
+MMI again sets one unique atom to $0.000$ in every pair, and both redundancy ($R=0.890$--$1.156$ bits) and synergy ($S=0.150$--$0.713$ bits) are inflated relative to the BROJA decomposition of that same $I(X_{i},X_{j};Y)$.
+The vertical scales of (a) and (b) are independent and are not commensurable.
+Atoms are not subtracted across baseline MMI, discrete MMI, or BROJA.
+Printed values are Table~S4 (Panel~A).}
+\label{fig:S6}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S5.pdf}
+\caption{Four-class surrogate-type classification at the seven-regime cell ($N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$).
+Classes are Original, Shuffled, Fourier-transform (FT), and iterative amplitude-adjusted Fourier-transform (IAAFT), with $140$ trajectories in each class ($n=560$; $7$ regimes $\times R=20 \times 4$ classes).
+Random forest (RF) and multinomial L2 logistic regression (LR) use stratified 5-fold cross-validation (seed $42$) on the sanitized descriptor matrix.
+(a)~Fold-mean $\mathrm{Macro\text{-}F1}$ by view (Visibility, Proximity, Transition, Similarity, and Full).
+Solid bars are RF and hatched bars are LR.
+Whiskers denote $\pm 1$ standard deviation across the five cross-validation folds.
+The dashed line is the balanced chance level, $\mathrm{Macro\text{-}F1}=0.25$.
+Numbers above the bars are those fold means, printed to three decimals.
+(b)~Row-normalized out-of-fold (OOF) confusion of the RF, in percent recall.
+Rows are the true class and columns the predicted class (Orig., Shuf., FT, IAAFT).
+Cell values are rounded to the nearest percent.
+The five views share one sequential blue scale from $0$ to $100\%$.}
+\label{fig:S7}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S6.pdf}
+\caption{Family-level aggregate invariance under the six controlled perturbations on clean trajectories ($N=1500$, $\mathrm{SNR}=\infty$, $R=20$, 12 regimes; Table~S1). Companion to the method-resolved main-text Fig.~7; complete numeric values are in Table~S6.
+(a)~Dual Random Forest (RF) matrix for the four family aggregates and the full 105-descriptor matrix.
+Cell color encodes the out-of-distribution RF $\Delta\mathrm{Macro\text{-}F1}$ on $[-0.9,\,0.0]$ (same scale as Fig.~7); the upper number is the median normalized descriptor drift and the lower number is that $\Delta\mathrm{Macro\text{-}F1}$.
+(b)~Logistic regression (LR) cross-check on the same $5\times 6$ grid, with cell color and the lower number equal to the LR $\Delta\mathrm{Macro\text{-}F1}$ (shared color bar).
+The triangular tip at the bottom of the shared color bar marks cells with $\Delta\mathrm{Macro\text{-}F1}<-0.9$ (down to $-0.936$ RF and $-0.951$ LR).
+In both panels $\Delta\mathrm{Macro\text{-}F1}=\mathrm{F1}_{\mathrm{perturbed}}-\mathrm{F1}_{\mathrm{clean}}$ (main-text Eq.~(8)); the six columns are the controlled perturbations of Table~\ref{tab:S2}.}
+\label{fig:S8}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S9.pdf}
+\caption{Logistic-regression $N\times\mathrm{SNR}$ phase maps and the signed gap to Random Forest.
+Eight-regime subset of Section~S1 (white noise, Brownian motion, correlated autoregressive moving average [ARMA], quasiperiodic, Lorenz flow, R\"ossler flow, full logistic map, and regime switching) across $N \in \{500, 1000, 1500\}$ and signal-to-noise ratio $\mathrm{SNR} \in \{\infty, 20, 10, 0\}\,\mathrm{dB}$ ($R = 20$ realizations per regime, $n = 160$ trajectories per cell; RQ5, Table~\ref{tab:S1}), using stratified 5-fold cross-validation (seed~42) across the four time-series-to-graph (TS2G) families and the full sanitized feature matrix.
+(a)~Multinomial L2-regularized logistic regression (LR) $\mathrm{Macro\text{-}F1}$, printed to two decimals; the double border (white-under-black stroke, matching main-text Fig.~8(a)) outlines cells with displayed (two-decimal rounded) $\mathrm{Macro\text{-}F1} \ge 0.80$.
+(b)~Signed gap $\Delta\mathrm{F1} = \mathrm{F1}_{\mathrm{LR}} - \mathrm{F1}_{\mathrm{RF}}$ relative to Random Forest (RF), computed from the unrounded scores behind Table~\ref{tab:S7} (Panel~A) and rounded to two decimals for display (hence printed gaps can differ by $0.01$ from subtracting the two-decimal panels of Fig.~8(a) and panel~(a)), plotted on a linear, equal-slope diverging scale centered at zero and truncated to $[-0.20, +0.06]$ so that positive and negative gaps of equal magnitude carry identical color saturation (negative cells indicate an LR deficit; positive cells indicate an LR advantage).
+Companion to main-text Fig.~8(a) and Section~4.5, with exact three-decimal scores in Table~\ref{tab:S7} (Panel~A).}
+\label{fig:S9}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S10.pdf}
+\caption{Causal controls for the noise gap between topological and spectral descriptors on the eight-regime subset ($R=20$, $n=160$ trajectories per cell, stratified 5-fold cross-validation, seed 42; RQ5).
+(a)~Gap $\Delta\mathrm{Macro\text{-}F1}$ at $N=1500$. Group~A (NVG, HVG, STN, OPN) and Group~B (RN, Correlation, Segment) use the Topo-4 median minus Spectral-4 ($K=30$ deterministic 4-subsets). kNN uses the unmatched topological-only block minus Spectral-4, because matched quartets were not enumerated for that single method. Solid lines are Random Forest (RF) and dashed lines are logistic regression (LR). kNN is drawn for RF only, so the panel stays readable; the full RF and LR contrast is in Table~\ref{tab:S8} (Panel~E1).
+(b)~Visibility and Transition at $N=1500$. Filled circles are the Topo-2 median and open circles are Spectral-2, $\{\lambda_{2}(G),\lambda_{\max}\}$. Solid lines are RF and dashed lines are LR; filled squares are Topo-2 under LR and open squares are Spectral-2 under LR. The band is the interquartile range of Topo-2 under RF. The dotted line, labeled $0.125$, is the eight-regime chance level.
+(c)~Correlation bound. On the left axis, the black curve is $\rho_{\max}$ (main-text Eq.~(10)), the red dashed line is the fixed threshold $\theta_{c}=0.75$, and the blue and indigo markers are the empirical 95th percentile. On the right axis, the teal and slate dashed curves are the mean edge density, for $N\in\{500,1000,1500\}$ and window length $L=20$. Those three lengths overlap. At $0\,\mathrm{dB}$, $\rho_{\max}=0.50<\theta_{c}$ and the mean edge density is $0.001$.
+Three-decimal values are in Table~\ref{tab:S8}: the Group~A and Group~B gaps of panel~(a) in Panel~A, the kNN curve in Panel~E1, panel~(b) in Panel~B, and panel~(c) in Panel~C. Companion to main-text Fig.~8(b) and Sections~3.4, 4.5, and~5.1.}
+\label{fig:S10}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S11.pdf}
+\caption{Finite-window leakage and finite-sample convergence of the Original-versus-IAAFT test (RQ3; Table~\ref{tab:S9}).
+(a)~Random-forest $\mathrm{AUROC}$ at $R=20$ for the canonical quasiperiodic tone, the DFT-bin tone, and the endpoint-matched crop.
+(b)~Full-matrix random-forest $\mathrm{AUROC}$ against $R$ for white noise, correlated ARMA, and the DFT-binned quasiperiodic tone.
+Circles are the stratified folds used in Table~6; diamonds keep the original and IAAFT copies of each realization in the same fold.
+The pair-grouped correlated-ARMA point at $R=60$ ($0.601$) is drawn here and stored in the archived evaluation tables; Table~\ref{tab:S9} reports grouped folds only at $R=20$.
+The dashed line is chance ($0.5$).
+The median clean periodic-extension gap of the DFT-bin tone is $|x_{N}-x_{0}|=1.06\times 10^{-14}$.}
+\label{fig:S11}
+\end{figure}
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/Figure_S12.pdf}
+\caption{BROJA atoms against the label-permutation null (RQ2; Table~\ref{tab:S10}).
+(a)~Unique information. For each global pair the bar is $\min(U_{i},U_{j})$; for one-versus-rest it is the family unique atom $U_{i}$. Filled bars are the observed atoms at $R=20$ and $R=60$; pale bars are the permutation means.
+(b)~Synergy inside the four macro-groups. Filled bars are the observed synergy and pale bars are the permutation means, again at $R=20$ and $R=60$.
+Structured bars sit on the null at $n=40$ and fall with it at $n=120$. Among chaotic flows, Proximity--Similarity is the pair that stays above the null at both sample sizes.}
+\label{fig:S12}
+\end{figure}
+
+\FloatBarrier
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+%% Flush deferred floats. CAS records \lastpage from \thepage at
+%% \AtEndDocument, after which an empty page counter is already one
+%% past the last shipped page, so step it back before that write.
+\clearpage
+\addtocounter{page}{-1}
+\end{document}

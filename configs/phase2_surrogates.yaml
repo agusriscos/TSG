@@ -46,6 +46,9 @@ audit:
 
 surrogates:
   kinds: [original, shuffled, ft, iaaft]
+  # Observational SNR in dB on originals before Shuffled/FT/IAAFT.
+  # null / omitted = clean series; set e.g. 20 for the N=1500 / SNR=20 evaluation cell.
+  snr_db: null
   # Spectral-error stopping (not ||y||); needs enough iterations for peaked AR spectra.
   iaaft_max_iter: 250
   iaaft_min_iter: 10

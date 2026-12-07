@@ -1,0 +1,28 @@
+\begin{table}[pos=htbp]
+\centering
+\caption{Idle-CPU split of graph construction and extraction of the 16 descriptors at $N=1500$ (one realization per regime, seed of realization 0; mean across the 12 regimes). Visibility excludes dHVG, as in Table~5. Published totals are the Table~5 family means. Deviations stay inside $[-3.3\%,\,+3.8\%]$.}
+\label{tab:S13}
+\vspace{0.3em}
+{\scriptsize
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l r r r r r@{}}
+\toprule
+Level & Name & Total (ms) & Build (\%) & Descriptors (\%) & Table~5 (ms) & Deviation (\%) \\
+\midrule
+Method & NVG & 1142.7 & 1.5 & 98.5 & {-}{-} & {-}{-} \\
+Method & HVG & 444.8 & 1.5 & 98.5 & {-}{-} & {-}{-} \\
+Method & RN & 3186.1 & 5.9 & 94.1 & {-}{-} & {-}{-} \\
+Method & kNN & 506.9 & 14.5 & 85.5 & {-}{-} & {-}{-} \\
+Method & STN & 4.0 & 34.1 & 65.9 & {-}{-} & {-}{-} \\
+Method & OPN & 8.5 & 64.4 & 35.6 & {-}{-} & {-}{-} \\
+Method & Correlation & 22.3 & 11.2 & 88.8 & {-}{-} & {-}{-} \\
+Method & Segment & 13.9 & 11.4 & 88.6 & {-}{-} & {-}{-} \\
+Family & Visibility & 1587.4 & 1.5 & 98.5 & 1572.9 & 0.9 \\
+Family & Proximity & 3693.0 & 7.0 & 93.0 & 3616.5 & 2.1 \\
+Family & Transition & 12.5 & 54.8 & 45.2 & 12.0 & 3.8 \\
+Family & Similarity & 36.2 & 11.2 & 88.8 & 37.5 & -3.3 \\
+\bottomrule
+\end{tabular*}
+}
+\par\smallskip
+{\raggedright\footnotesize Table~5 keeps the published totals. On Visibility and Proximity, descriptor extraction accounts for $98.5\%$ and $93.0\%$ of the measured total.\par}
+\end{table}

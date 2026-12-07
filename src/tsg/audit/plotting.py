@@ -17,6 +17,13 @@ from tsg.audit.config import AuditConfig
 from tsg.audit.geometry import GeometryResult
 from tsg.audit.i18n import t
 from tsg.audit.information import DYNAMIC_GROUPS
+from tsg.audit.publication_labels import (
+    family_label,
+    feature_blocks,
+    method_label,
+    ordered_feature_names,
+    regime_label,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -337,16 +344,36 @@ def plot_confusion_grid(
     return _save(fig, output_dir / "02_confusion_matrices_grid.png", config.figure_dpi)
 
 
-def plot_regime_fingerprints(
+def regime_fingerprint_frame(
     records: list[dict],
     config: AuditConfig,
-    output_dir: Path,
-    *,
-    lang: str = "en",
-) -> Path:
-    # Mean standardized fingerprint: regimes × features (method__descriptor)
+) -> pd.DataFrame:
+    """Regime-mean z-scores on the sanitized active descriptors.
+
+    Columns with a non-finite entry or with variance at or below
+    ``config.variance_eps`` are removed by
+    :func:`tsg.audit.health.diagnose_and_clean`, the same filter that
+    leaves 105 active descriptors on the primary evaluation cell. Each
+    retained column is then centered and scaled across regimes with the
+    sample standard deviation (``ddof=1``). A column that is constant
+    across regime means is stored as 0. Dropping a column does not change
+    the z-score of any other column.
+
+    Parameters
+    ----------
+    records
+        Ensemble records with ``dataset_id`` and a descriptor ``matrix``.
+    config
+        Audit configuration (regimes, methods, variance threshold).
+
+    Returns
+    -------
+    pandas.DataFrame
+        Index is ``config.regimes``. Columns are the active descriptors in
+        family, method, and Table 3 order.
+    """
     from tsg.audit.features import matrix_to_feature_row
-    from tsg.descriptors.base import DESCRIPTOR_IDS
+    from tsg.audit.health import diagnose_and_clean
 
     rows = []
     for rec in records:
@@ -355,33 +382,165 @@ def plot_regime_fingerprints(
         rows.append(flat)
     df = pd.DataFrame(rows)
     feature_cols = [c for c in df.columns if c != "dataset_id"]
-    means = df.groupby("dataset_id")[feature_cols].mean().reindex(config.regimes)
-    # z-score across regimes for visual contrast
+    health = diagnose_and_clean(df[feature_cols], config)
+    active = ordered_feature_names(health.x_clean.columns)
+    means = df.groupby("dataset_id")[active].mean().reindex(list(config.regimes))
     z = (means - means.mean(axis=0)) / means.std(axis=0).replace(0, np.nan)
     z = z.fillna(0.0)
-
-    # Order columns by family/method
-    ordered = []
-    for method in config.methods:
-        for desc in DESCRIPTOR_IDS:
-            col = next((c for c in feature_cols if c.endswith(f"__{method}__{desc}")), None)
-            if col:
-                ordered.append(col)
-    z = z[ordered]
-
-    fig, ax = plt.subplots(figsize=(max(10, 0.12 * len(ordered)), 4.8))
-    im = ax.imshow(z.to_numpy(), aspect="auto", cmap="RdBu_r", vmin=-2, vmax=2)
-    ax.set_yticks(range(len(z.index)))
-    ax.set_yticklabels(z.index)
-    ax.set_xticks(range(len(z.columns)))
-    ax.set_xticklabels(
-        [c.split("__", 1)[1] for c in z.columns],
-        rotation=90,
-        fontsize=5,
+    logger.info(
+        "Regime fingerprint: %d active descriptors of %d raw columns",
+        len(active),
+        len(feature_cols),
     )
-    ax.set_title(t("fingerprint_title", lang))
-    fig.colorbar(im, ax=ax, fraction=0.02)
-    fig.tight_layout()
+    return z
+
+
+def _render_regime_fingerprint(z: pd.DataFrame) -> plt.Figure:
+    """Draw the publication fingerprint heatmap and return the figure.
+
+    The internal title is omitted (it repeats the caption). Individual
+    descriptor ticks are omitted: 105 labels do not stay readable at
+    text width. Family brackets and method names replace them. The
+    within-method order is the Table 3 catalog.
+    """
+    n_rows, n_cols = z.shape
+    fig = plt.figure(figsize=(7.48, 4.62))
+    grid = fig.add_gridspec(
+        nrows=3,
+        ncols=2,
+        height_ratios=(0.42, 3.55, 0.36),
+        width_ratios=(1.0, 0.042),
+        hspace=0.06,
+        wspace=0.035,
+        left=0.20,
+        right=0.97,
+        top=0.98,
+        bottom=0.03,
+    )
+    ax_family = fig.add_subplot(grid[0, 0])
+    ax = fig.add_subplot(grid[1, 0])
+    ax_method = fig.add_subplot(grid[2, 0])
+    cax = fig.add_subplot(grid[1, 1])
+
+    image = ax.imshow(
+        z.to_numpy(dtype=float),
+        aspect="auto",
+        cmap="RdBu_r",
+        vmin=-2.0,
+        vmax=2.0,
+        interpolation="nearest",
+    )
+    ax.set_yticks(range(n_rows))
+    ax.set_yticklabels([regime_label(name) for name in z.index], fontsize=8)
+    ax.set_xticks([])
+    ax.tick_params(axis="y", length=0, pad=3, colors="#222222")
+    ax.set_xlim(-0.5, n_cols - 0.5)
+    for spine in ax.spines.values():
+        spine.set_color("#222222")
+        spine.set_linewidth(0.6)
+    ax.set_title("")
+
+    blocks = feature_blocks(list(z.columns))
+    boundaries = {block[3] for block in blocks[:-1]}
+    family_ends = {
+        block[3]
+        for index, block in enumerate(blocks[:-1])
+        if blocks[index + 1][0] != block[0]
+    }
+    for edge in boundaries:
+        is_family = edge in family_ends
+        ax.axvline(
+            edge - 0.5,
+            color="#1a1a1a" if is_family else "#5c5c5c",
+            lw=1.7 if is_family else 0.55,
+            zorder=3,
+        )
+
+    ax_family.set_xlim(ax.get_xlim())
+    ax_family.set_ylim(0.0, 1.0)
+    ax_family.axis("off")
+    ax_method.set_xlim(ax.get_xlim())
+    ax_method.set_ylim(0.0, 1.0)
+    ax_method.axis("off")
+
+    family_spans: list[tuple[str, int, int]] = []
+    for family, _method, start, end in blocks:
+        if family_spans and family_spans[-1][0] == family:
+            family_spans[-1] = (family, family_spans[-1][1], end)
+        else:
+            family_spans.append((family, start, end))
+    for family, start, end in family_spans:
+        color = FAMILY_COLORS.get(family, "#333333")
+        x0 = start - 0.5
+        x1 = end - 0.5
+        ax_family.plot(
+            [x0, x0, x1, x1],
+            [0.18, 0.42, 0.42, 0.18],
+            color=color,
+            lw=1.15,
+            solid_capstyle="butt",
+            clip_on=False,
+        )
+        ax_family.text(
+            (x0 + x1) / 2.0,
+            0.50,
+            family_label(family),
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            color=color,
+            clip_on=False,
+        )
+    for _family, method, start, end in blocks:
+        ax_method.text(
+            (start + end - 1) / 2.0,
+            0.92,
+            method_label(method),
+            ha="center",
+            va="top",
+            fontsize=7.5,
+            color="#222222",
+            clip_on=False,
+        )
+
+    colorbar = fig.colorbar(image, cax=cax)
+    colorbar.set_label("Mean z-score", fontsize=8)
+    colorbar.ax.tick_params(labelsize=7, length=2, width=0.4)
+    colorbar.outline.set_linewidth(0.4)
+    return fig
+
+
+def plot_regime_fingerprints(
+    records: list[dict],
+    config: AuditConfig,
+    output_dir: Path,
+    *,
+    lang: str = "en",
+) -> Path:
+    """Save the sanitized regime-fingerprint heatmap (PDF, SVG, and PNG).
+
+    Parameters
+    ----------
+    records
+        Ensemble records with ``dataset_id`` and a descriptor ``matrix``.
+    config
+        Audit configuration. ``figure_dpi`` sets the PNG and the raster
+        resolution embedded in the PDF.
+    output_dir
+        Directory that receives ``03_regime_fingerprints_heatmap``.
+    lang
+        Accepted for the shared figure API. Axis text is the English
+        Table 1--3 catalog in :mod:`tsg.audit.publication_labels`.
+
+    Returns
+    -------
+    pathlib.Path
+        Path of the written PNG.
+    """
+    if lang not in {"en", "es"}:
+        logger.warning("Unknown fingerprint lang=%s; using Table 1--3 labels", lang)
+    z = regime_fingerprint_frame(records, config)
+    fig = _render_regime_fingerprint(z)
     return _save(fig, output_dir / "03_regime_fingerprints_heatmap.png", config.figure_dpi)
 
 

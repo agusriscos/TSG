@@ -309,9 +309,14 @@ def save_figure_trio(fig: Any, stem: Path, *, dpi: int = 300) -> list[Path]:
         )
         os.close(fd)
         try:
-            extras: dict[str, Any] = {"format": ext, "bbox_inches": "tight"}
-            if ext == "png":
-                extras["dpi"] = dpi
+            # dpi also sets the resolution of rasterized artists inside PDF/SVG
+            # (heatmap images). Text, lines, and ticks stay vector.
+            extras: dict[str, Any] = {
+                "format": ext,
+                "bbox_inches": "tight",
+                "pad_inches": 0.06,
+                "dpi": dpi,
+            }
             fig.savefig(tmp_name, facecolor="white", **extras)
             os.replace(tmp_name, target)
             written.append(target)

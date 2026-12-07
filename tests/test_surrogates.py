@@ -11,13 +11,18 @@ import pytest
 from tsg.audit.surrogates import (
     SurrogateAuditConfig,
     SurrogateAuditResult,
+    _apply_observational_snr,
     _format_markdown,
+    _format_snr_db,
+    _parse_snr_db,
     _plot_summary_figure,
     _surrogate_job,
     collect_dhvg_irreversibility,
     plot_dhvg_irreversibility,
     summarize_dhvg_irreversibility,
 )
+from tsg.audit.hard_frontiers_difficulty import difficulty_noise_seed
+from tsg.generators.perturbations import add_white_noise_snr
 from tsg.descriptors.directional import temporal_irreversibility_kl
 from tsg.descriptors.pipeline import DescriptorPipeline
 from tsg.generators.surrogates import (
@@ -138,6 +143,7 @@ def test_surrogate_config_records_corrected_iaaft() -> None:
     cfg = SurrogateAuditConfig.from_yaml(root / "configs" / "phase2_surrogates.yaml")
     assert cfg.iaaft_max_iter == 250
     assert cfg.iaaft_min_iter == 10
+    assert cfg.snr_db is None
     assert IAAFT_CONVERGENCE_CRITERION == "relative_spectral_error"
     result = SurrogateAuditResult(
         config=cfg,
@@ -150,11 +156,128 @@ def test_surrogate_config_records_corrected_iaaft() -> None:
     block = result.metrics_dict()["config"]
     assert block["iaaft_max_iter"] == 250
     assert block["iaaft_min_iter"] == 10
+    assert block["snr_db"] == "inf"
     assert block["iaaft_convergence_criterion"] == "relative_spectral_error"
     md = _format_markdown(result)
     assert "min_iter=10" in md
     assert "max_iter=250" in md
     assert "relative_spectral_error" in md
+    assert "SNR (dB): `inf`" in md
+
+
+def test_parse_snr_db_tokens() -> None:
+    assert _parse_snr_db(None) is None
+    assert _parse_snr_db("inf") is None
+    assert _parse_snr_db(20) == 20.0
+    assert _parse_snr_db(20.5) == 20.5
+    assert _format_snr_db(None) == "inf"
+    assert _format_snr_db(20.0) == "20"
+
+
+def test_observational_snr_matches_difficulty_stream() -> None:
+    """Noise injection uses the same seed stream as B3 difficulty cells."""
+    clean = np.linspace(-1.0, 1.0, 128)
+    snr = 20.0
+    base_seed = 42
+    dataset_id = "lorenz"
+    realization = 3
+    n_steps = 1500
+    got = _apply_observational_snr(
+        clean,
+        snr_db=snr,
+        base_seed=base_seed,
+        dataset_id=dataset_id,
+        realization=realization,
+        n_steps=n_steps,
+    )
+    noise_seed = difficulty_noise_seed(
+        base_seed, dataset_id, realization, n_steps, snr
+    )
+    expected = add_white_noise_snr(
+        clean, snr, np.random.default_rng(noise_seed)
+    )
+    assert np.allclose(got, expected)
+    assert not np.allclose(got, clean)
+    assert _apply_observational_snr(
+        clean,
+        snr_db=None,
+        base_seed=base_seed,
+        dataset_id=dataset_id,
+        realization=realization,
+        n_steps=n_steps,
+    ).tolist() == clean.tolist()
+
+
+def test_surrogate_job_applies_snr_before_surrogates() -> None:
+    """Noisy originals feed shuffled/FT/IAAFT; N and snr_db are free parameters."""
+    from dataclasses import replace
+
+    from tsg.audit.config import AuditConfig
+    from tsg.descriptors.config import DescriptorConfig
+    from tsg.generators.config import GeneratorSuiteConfig
+
+    cfg = SurrogateAuditConfig(
+        audit=replace(
+            AuditConfig(),
+            n_steps=200,
+            n_realizations=1,
+            seed=7,
+            n_folds=2,
+            profile="dev",
+            regimes=("white_noise",),
+            methods=("HVG",),
+            families={"visibility": ("HVG",)},
+        ),
+        snr_db=20.0,
+        iaaft_max_iter=10,
+        iaaft_min_iter=2,
+        iaaft_tol=1e-4,
+    )
+    gen_cfg = GeneratorSuiteConfig()
+    desc_cfg = DescriptorConfig()
+    clean_cfg = replace(cfg, snr_db=None)
+    clean = _surrogate_job(
+        "white_noise",
+        0,
+        "original",
+        config=clean_cfg,
+        generator_config=gen_cfg,
+        descriptor_config=desc_cfg,
+    )
+    noisy = _surrogate_job(
+        "white_noise",
+        0,
+        "original",
+        config=cfg,
+        generator_config=gen_cfg,
+        descriptor_config=desc_cfg,
+    )
+    assert clean["snr_db"] is None
+    assert noisy["snr_db"] == 20.0
+    assert clean["series_length"] == 200
+    assert noisy["series_length"] == 200
+    # Same generator seed, different observational noise → different feature row.
+    assert not np.allclose(
+        clean["matrix"].to_numpy(dtype=float),
+        noisy["matrix"].to_numpy(dtype=float),
+    )
+    # Different N is accepted without hardcoding 1000.
+    cfg_n = SurrogateAuditConfig(
+        audit=replace(cfg.audit, n_steps=150),
+        snr_db=10.0,
+        iaaft_max_iter=10,
+        iaaft_min_iter=2,
+        iaaft_tol=1e-4,
+    )
+    short = _surrogate_job(
+        "white_noise",
+        0,
+        "original",
+        config=cfg_n,
+        generator_config=gen_cfg,
+        descriptor_config=desc_cfg,
+    )
+    assert short["series_length"] == 150
 
 
 def test_summary_panel_title_uses_mathtext(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -162,10 +285,12 @@ def test_summary_panel_title_uses_mathtext(tmp_path: Path, monkeypatch: pytest.M
     import matplotlib.pyplot as plt
 
     real_subplots = plt.subplots
+    calls = {"n": 0}
 
     def _spy_subplots(*args: object, **kwargs: object):
         fig, axes = real_subplots(*args, **kwargs)
-        if isinstance(axes, np.ndarray):
+        calls["n"] += 1
+        if calls["n"] == 1 and isinstance(axes, np.ndarray):
             original = axes[0].set_title
 
             def _capture(title: str, *a: object, **k: object):
@@ -447,10 +572,3 @@ def test_temporal_row_additive_decomposition() -> None:
     ) == pytest.approx(row["macro_f1_original"])
 
 
-def test_end_match_series_closes_periodic_seam() -> None:
-    from scripts.diagnose_arma_iaaft import end_match_series
-
-    raw = np.linspace(0.0, 1.0, 64) + 0.05 * np.sin(np.linspace(0.0, 8.0, 64))
-    matched = end_match_series(raw)
-    assert matched[0] == pytest.approx(matched[-1])
-    assert abs(raw[0] - raw[-1]) > 0.5

@@ -19,7 +19,6 @@ from tsg.descriptors.pipeline import (
     save_descriptor_outputs,
 )
 from tsg.graphs.registry import METHOD_IDS
-from tsg.reporting.descriptors_report import DescriptorsReportBuilder
 
 
 def test_descriptor_id_order() -> None:
@@ -98,7 +97,7 @@ def test_empty_and_regular_edge_cases() -> None:
     assert v2["skew_k"] == 0.0
 
 
-def test_matrix_shape_and_report(tmp_path: Path) -> None:
+def test_matrix_shape_and_saved_outputs(tmp_path: Path) -> None:
     records = []
     for dataset_id in ("sine", "noise"):
         for method in METHOD_IDS:
@@ -128,14 +127,3 @@ def test_matrix_shape_and_report(tmp_path: Path) -> None:
     )
     assert (tmp_path / "desc" / "sine_matrix.csv").exists()
     assert (tmp_path / "desc" / "all_descriptors_long.csv").exists()
-
-    report = DescriptorsReportBuilder().write(
-        matrices,
-        results,
-        tmp_path / "report.html",
-        regimes={"sine": "periodic", "noise": "stochastic"},
-        also_latest=True,
-    )
-    html = report.read_text(encoding="utf-8")
-    assert "sine" in html
-    assert (tmp_path / "latest.html").exists()

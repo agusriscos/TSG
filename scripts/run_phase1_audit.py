@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI: Phase-1 discriminability audit of descriptor matrix D."""
+"""CLI: B3 hard-frontiers audit of descriptor matrix D."""
 
 from __future__ import annotations
 
@@ -15,12 +15,12 @@ from tsg.utils.logging import setup_logging
 logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CONFIG = ROOT / "configs" / "phase1_audit.yaml"
+DEFAULT_CONFIG = ROOT / "configs" / "phase2_hard_frontiers.yaml"
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Audit whether descriptor matrix D separates the 6 synthetic regimes."
+        description="Audit descriptor matrix D on the hard-frontiers panel (B3)."
     )
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument(
@@ -35,7 +35,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "outputs" / "reports" / "phase1_audit",
+        default=ROOT / "outputs" / "reports" / "phase2_hard_frontiers",
     )
     parser.add_argument(
         "--n-realizations",
@@ -104,8 +104,8 @@ def parse_args() -> argparse.Namespace:
             "Sweeps N × SNR, scores headline binary critical pairs, and, when "
             "data/oof_predictions.npz or data/features_clean.npz already exist, "
             "writes clean-panel proper scores. Does not rebuild the clean N=1500 "
-            "ensemble or its cache. Copies b3_*.csv and b3_hard_08/09 into "
-            "outputs/paper_bundle."
+            "ensemble or its cache. Copies b3_hard_*.csv and b3_hard_08/09 into "
+            "outputs/n1500_snr20_bundle/paper_bundle."
         ),
     )
     parser.add_argument(

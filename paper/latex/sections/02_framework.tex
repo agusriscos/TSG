@@ -1,0 +1,211 @@
+\section{Dynamical Systems Benchmark and Multiview TS2G Framework}
+\label{sec:framework}
+
+\subsection{Deterministic TS2GD Pipeline and Evaluation Cells}
+\label{sec:pipeline}
+
+The audit operationalizes the direct \emph{Time Series $\rightarrow$ Graph $\rightarrow$ Descriptors} (TS2GD) workflow as a deterministic pipeline over controlled synthetic trajectories, excluding empirical domain datasets and external non-graph baselines by design. Every realization is indexed by the pair $(d,r)$, where $d$ identifies a dynamical regime and $r\in\{0,\dots,R-1\}$ the zero-based replicate. Fig.~\ref{fig:pipeline} connects generation, decoupled noise, multiview graph construction, descriptor extraction, and the five audit blocks of Section~\ref{sec:protocols}.
+
+\begin{figure}[pos=tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/Figure_1.pdf}
+  \caption{Conceptual architecture of the deterministic TS2GD audit pipeline. Each synthetic trajectory $x\in\mathbb{R}^{N}$ passes through decoupled additive Gaussian noise injection before concurrent multiview mapping across four canonical TS2G families (eight base graphs plus the time-oriented dHVG reserved for irreversibility testing). Extracting a closed vector of 16 topological, spectral, and directional descriptors per graph yields the unified representation $D\in\mathbb{R}^{16\times M}$ feeding five experimental audit blocks (RQ1--RQ5) anchored on the fixed evaluation cell $N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$.}
+  \label{fig:pipeline}\label{fig:1}
+\end{figure}
+
+For every pair $(d,r)$ the pipeline (i)~draws an isolated generator seed (Eq.~(S1); master seed $s_{0}=42$ and catalog stride $\iota(d)$, with position 2 reserved for the excluded pure-sinusoid control) and produces a clean series $x\in\mathbb{R}^{N}$; (ii)~adds, when a finite $\mathrm{SNR}$ is requested, zero-mean Gaussian noise calibrated to $\operatorname{Var}(x)$ from an independent stream (Eq.~(S2)), so the clean dynamics of $(d,r)$ are identical at every noise level ($\mathrm{SNR}=\infty$ leaves $y=x$); (iii)~applies no global amplitude standardization or detrending. Affine $z$-scoring, under which every method is exactly invariant (Section~\ref{sec:res-rq4}), is distinct from first differences $\Delta x_{t}$, which collapse a random walk onto white noise; every regime, including integrated Brownian motion and fractional Brownian motion, is therefore evaluated in raw level space; and (iv)~projects the series onto eight base graphs (two methods in each of four families), reserving the directed horizontal visibility graph (dHVG) for RQ3, then extracts 16 canonical descriptors per graph into $D\in\mathbb{R}^{16\times M}$ with $M=8$. Seeds, generators, and the noise law are specified in Supplementary Section~S1.
+
+All primary comparisons anchor on one \textbf{primary evaluation cell} fixed \emph{a priori}: $N=1500$, $\mathrm{SNR}=20\,\mathrm{dB}$, $R=20$ realizations per regime, and all 12 regimes. Five auxiliary cells (clean geometry, a shorter desaturated reference, the surrogate and irreversibility cell, a clean invariance baseline, and the $N\times\mathrm{SNR}$ phase sweep) are cataloged in Table~S1. The perturbation suite is Table~S2, and software versions and determinism guarantees are Supplementary Section~S4.
+
+\subsection{Desaturated Panel of 12 Synthetic Dynamical Regimes and \emph{A Priori} Critical Frontiers}
+\label{sec:regimes}
+
+Pure sinusoids contrasted with uncorrelated noise saturate classification and hide differences among TS2G families, so the benchmark excludes pure sinusoidal waves. The desaturated panel comprises 12 regimes in four dynamical classes (\emph{Stochastic}, \emph{Periodic}, \emph{Chaotic}, and \emph{Nonstationary}), partitioned for RQ1 and RQ2 into four \textbf{dynamic macro-groups}: \emph{stochastic processes} (white noise, antipersistent fBm, Brownian motion, persistent fBm, and correlated ARMA), \emph{chaotic flows} (Lorenz and R\"ossler), \emph{discrete maps} (H\'enon, weak logistic, and full logistic), and \emph{structured non-chaotic or nonstationary dynamics} (quasiperiodic and regime switching). Generators are built to hold a specific invariant: Davies--Harte fractional Gaussian noise \cite{davies1987tests} places Hurst memory symmetrically about the diffusive boundary $H=0.5$, smooth flows use fourth-order Runge--Kutta, weak logistic chaos rejects periodic windows with $\lambda>0$, and regime switching z-scores each child segment so that a detection must reflect a change of dynamics rather than a jump in mean or variance. Before any confusion matrix was inspected, the design declared \textbf{five \emph{a priori} critical pairs}: autocorrelated linear noise versus continuous chaos, two distinct chaotic flows, persistent long memory versus the Brownian boundary, weak versus fully developed chaos in the same map, and nonstationary switching versus its quasiperiodic precursor. Continuous draws $U[a,b)$ and integer draws on $[a,b)$ are half-open. Table~\ref{tab:benchmark} lists the catalog (Panel~A) and the five pairs (Panel~B); the governing equations are Supplementary Eqs.~(S3)--(S16).
+
+\begin{table}[pos=tbp]
+\centering
+\caption{Unified benchmark specification: (Panel~A) catalog of the 12 desaturated synthetic dynamical regimes and (Panel~B) the five \emph{a priori} critical frontier pairs declared prior to empirical evaluation.}
+\label{tab:benchmark}\label{tab:1}
+\vspace{0.5em}
+{\footnotesize
+\textit{Panel A: Catalog of the 12 Synthetic Dynamical Regimes}\par
+\vspace{0.35em}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.45cm} >{\raggedright\arraybackslash}p{2.05cm} Y >{\raggedright\arraybackslash}p{3.85cm}@{}}
+\toprule
+Regime & Dynamical Family & Effective Generation and Technical Justification & Burn-in / $\Delta t$ \\
+\midrule
+White noise & Stochastic & i.i.d.\ $N(0,1)$; memoryless Gaussian control & 0 \mbox{/ ---} \\
+\rowsep
+Antipersistent fBm & Stochastic & Davies--Harte fGn \cite{davies1987tests} + cumulative sum; $H\sim U[0.15,0.25)$ & 0 \mbox{/ ---} \\
+\rowsep
+Brownian motion & Stochastic & Cumulative sum of $N(0,1)$; integrated path retained in raw level space & 0 \mbox{/ ---} \\
+\rowsep
+Persistent fBm & Stochastic & Davies--Harte fGn \cite{davies1987tests} + cumulative sum; $H\sim U[0.75,0.85)$ & 0 \mbox{/ ---} \\
+\rowsep
+Correlated ARMA & Stochastic & Stationary $\mathrm{ARMA}(2,1)$; $(\rho,\omega)$ set a complex-conjugate AR(2) pole pair, $\rho\sim U[0.96,0.99)$, $\omega\sim U[0.05,0.25)$, $\theta\sim U[0.3,0.8)$, $\sigma=1$ & Integer $\sim U[800,1600)$ \mbox{/ ---} \\
+\groupsep
+Quasiperiodic & Periodic & Superposition of two sinusoids with $\pm 5\%$ golden-ratio jitter: $f_{1}\sim U[0.018,0.022)$, $f_{2}=f_{1}/(\phi(1+\delta))$ with $\phi=(1+\sqrt{5})/2$ and $\delta\sim U[-0.05,0.05)$, independent phases $\varphi_{1},\varphi_{2}\sim U[0,2\pi)$, fixed $A_{1}=1$, and $A_{2}/A_{1}\sim U[0.85,1.15)$ & 0 \mbox{/ ---} \\
+\groupsep
+Lorenz flow & Chaotic & Lorenz system via RK4 $\rightarrow$ $x$-component; $\sigma\sim U[9.5,10.5)$, $\rho\sim U[27.0,29.0)$, and fixed $\beta=8/3$ & 1000 / $\Delta t=0.02$ \\
+\rowsep
+R\"ossler flow & Chaotic & R\"ossler system via RK4 $\rightarrow$ $x$-component; $a\sim U[0.18,0.22)$, $b\sim U[0.18,0.22)$, and $c\sim U[5.5,5.9)$ & 1000 / $\Delta t=0.05$ \\
+\rowsep
+H\'enon map & Chaotic & H\'enon map $\rightarrow$ $x$-coordinate; $a\sim U[1.38,1.41)$, $b=0.3$ & 500 \mbox{/ ---} \\
+\rowsep
+Weak logistic map & Chaotic & Logistic map; $r\sim U[3.58,3.65)$ and $x_{0}\sim U[0.05,0.95)$ with rejection filter enforcing Lyapunov exponent $\lambda>0$ to exclude periodic windows & Integer $\sim U[500,1500)$ \mbox{/ ---} \\
+\rowsep
+Full logistic map & Chaotic & Logistic map at fixed $r=4$ with $x_{0}\sim U[0.05,0.95)$ (replacing draws outside $(0,1)$ or in $\{0,0.5,1\}$ by $0.1$) and random burn-in; full chaos without periodic windows & Integer $\sim U[500,1500)$ \mbox{/ ---} \\
+\groupsep
+Regime switching & Nonstationary & Abrupt or smooth join (probability $0.5$ each; smooth width $W=\min(N,\max(8,\operatorname{round}(0.04\,N)))$, so $W=60$ at $N=1500$) of two length-$N$ children, quasiperiodic then Lorenz or R\"ossler, into one length-$N$ trajectory (Eqs.~(S15)--(S16)); both children are $z$-scored per segment & 1000 (Lorenz/R\"ossler child); 0 (quasiperiodic child) \mbox{/ ---} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.9em}
+\textit{Panel B: Five A Priori Critical Frontier Pairs}\par
+\vspace{0.35em}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.4cm} Y@{}}
+\toprule
+Critical Pair & Dynamical Contrast Tested \\
+\midrule
+(Correlated ARMA, Lorenz flow) & Strongly autocorrelated linear stochastic dynamics versus continuous-time deterministic chaos \\
+\rowsep
+(Lorenz flow, R\"ossler flow) & Two smooth continuous-time chaotic flows differing in attractor topology and timescale \\
+\rowsep
+(Persistent fBm, Brownian motion) & Persistent long-memory fractional Brownian motion ($H\in[0.75,0.85)$) versus diffusive Brownian boundary ($H=0.5$) \\
+\rowsep
+(Weak logistic map, Full logistic map) & Weakly chaotic versus fully developed chaotic orbits within the same one-dimensional map family \\
+\rowsep
+(Regime switching, Quasiperiodic) & Nonstationary mid-series dynamical transition versus stationary quasiperiodic oscillation \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\subsection{Taxonomy of Time-Series-to-Graph Transformations and Computational Complexity}
+\label{sec:taxonomy}
+
+Each observed series is mapped concurrently into four families---\textbf{Visibility}, \textbf{Proximity}, \textbf{Transition}, and \textbf{Similarity}---with two base methods each, plus the time-oriented dHVG reserved for RQ3. Visibility encodes convexity or ordinal line-of-sight among samples \cite{lacasa2008from, luque2009horizontal}. Proximity reconstructs delay-embedded phase-space geometry and links nearby states, excluding trivial temporal neighbors \cite{takens1981detecting, theiler1986spurious, donner2010recurrence, xu2008superfamily}. Transition coarse-grains the trajectory into a compact directed graph of empirical state-to-state counts, by amplitude quantiles or by ordinal patterns \cite{campanharo2011duality, bandt2002permutation, small2013ordinal}. Similarity compares non-overlapping windows by correlation or by Euclidean proximity \cite{yang2008complex}. Node counts, graph type, hyperparameters, and complexity are in Table~\ref{tab:taxonomy}; the standard definitions are Supplementary Eqs.~(S17)--(S24). Within RQ3 the dHVG \cite{lacasa2012irreversibility} retains only the forward-time edges of the horizontal visibility graph:
+\begin{equation}
+\label{eq:dhvg}\eqlabel{eq:1}
+A_{ij}^{(\mathrm{dHVG})}=A_{ij}^{(\mathrm{HVG})}\cdot\mathbb{I}(t_{i}<t_{j}),
+\end{equation}
+where $\mathbb{I}(\cdot)$ denotes the indicator function.
+
+\begin{table}[pos=tbp]
+\centering
+\caption{Taxonomy, graph representations, effective hyperparameters, and asymptotic complexities of the TS2G methods.}
+\label{tab:taxonomy}\label{tab:2}
+\vspace{0.4em}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}p{1.85cm} Y Y >{\raggedright\arraybackslash}p{2.55cm}@{}}
+\toprule
+Family & Method & Nodes ($n$) & Graph Type & Effective Hyperparameters & Asymptotic Complexity \\
+\midrule
+Visibility & NVG & $N$ & Undirected, binary & Parameter-free (geometric line-of-sight criterion) & $O(N\log N)$ average, $O(N^{2})$ worst \\
+\rowsep
+Visibility & HVG & $N$ & Undirected, binary & Parameter-free (horizontal line-of-sight criterion) & $O(N)$ worst case \\
+\rowsep
+Visibility & dHVG & $N$ & Directed, binary & Parameter-free; edges oriented forward in time ($t_{i}<t_{j}$) & $O(N)$ worst case \\
+\groupsep
+Proximity & RN & $N-(m-1)\tau$ & Undirected, binary & Embedding $m=3$, $\tau=1$, Theiler window $w=5$, $\varepsilon_{\mathrm{RN}}$ at the 5th percentile of admissible pairwise $\ell_{2}$ distances & $O(n^{2})$ \\
+\rowsep
+Proximity & kNN & $N-(m-1)\tau$ & Undirected, binary (symmetrized union) & Embedding $m=3$, $\tau=1$, Theiler window $w=5$, $k=5$ nearest neighbors & $O(n^{2})+O(nk)$ \\
+\groupsep
+Transition & STN & $M$ & Directed, weighted & $M=10$ empirical amplitude quantiles & $O(N)$ \\
+\rowsep
+Transition & OPN & $\leq m!$ & Directed, weighted & Bandt--Pompe ordinal patterns, $m=4$, $\tau=1$ & $O(Nm\log m)$ \\
+\groupsep
+Similarity & Correlation & $W{=}\lfloor N/L\rfloor$ & Undirected, binary & Non-overlapping segments $L=20$, correlation threshold $\theta_{c}=0.75$ & $O(W^{2}L)=O(N^{2}/L)$ \\
+\rowsep
+Similarity & Segment & $W{=}\lfloor N/L\rfloor$ & Undirected, binary & Non-overlapping segments $L=20$, Euclidean $\ell_{2}$ distance threshold $\varepsilon_{\mathrm{Seg}}$ at the 20th percentile & $O(W^{2}L)=O(N^{2}/L)$ \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\subsection{Canonical 16-Descriptor Space, Sanitization, and Auxiliary Irreversibility Measure}
+\label{sec:descriptors}
+
+Enforcing direct cross-family comparability requires summarizing every constructed graph through an identical, closed, family-agnostic vector of 16 canonical descriptors. At $N=1500$, graph size spans more than two orders of magnitude across the four families---from $n=10$ in STN and $n\leq 24$ in OPN to $n=75$ in Similarity networks and $n=1500$ in Visibility and Proximity topologies. Consequently, full Laplacian spectral-density estimation is statistically degenerate on compact 10-to-24-node transition graphs yet incurs prohibitive $O(n^{3})$ eigendecomposition cost on 1500-node networks. Restricting the representation to 16 low-order topological, extremal spectral, and directional metrics preserves physical interpretability, computational tractability, and exact dimensional parity across all mappings without relying on family-exclusive or opaque representations (Section~\ref{sec:intro}).
+
+The canonical descriptor space spans three complementary groups (Table~\ref{tab:descriptors}).
+
+\begin{table}[pos=tbp]
+\centering
+\caption{Closed catalog of the 16 canonical graph descriptors and the auxiliary dHVG irreversibility measure.}
+\label{tab:descriptors}\label{tab:3}
+\vspace{0.4em}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.55cm} >{\raggedright\arraybackslash}p{1.7cm} Y Y@{}}
+\toprule
+Group & Symbol & Mathematical / Operational Definition & Domain Notes \\
+\midrule
+Topological (10) & $N_{c}$ & Number of connected components & Undirected / weakly connected \\
+\rowsepcompact
+Topological & $s_{\mathrm{LCC}}$ & Relative giant-component size, $\lvert V_{\mathrm{LCC}}\rvert/n$ & Bounded in $(0,1]$; equals $1$ if connected \\
+\rowsepcompact
+Topological & $\bar{C}$ & Mean unweighted clustering coefficient & Local triadic closure \\
+\rowsepcompact
+Topological & $E_{\mathrm{glob}}$ & Unweighted sparse global efficiency \cite{latora2001efficient} & Well-defined on disconnected graphs \\
+\rowsepcompact
+Topological & $r_{k}$ & Newman degree assortativity coefficient \cite{newman2002assortative} & Undefined when $\operatorname{Var}(k)=0$ \\
+\rowsepcompact
+Topological & $\mathrm{CV}_{k}$ & Degree coefficient of variation (population SD / mean) & Scale-free degree dispersion \\
+\rowsepcompact
+Topological & $H_{k}$ & Shannon entropy of degree distribution (base $e$) & Natural units (nats) \\
+\rowsepcompact
+Topological & $\gamma_{k}$ & Unbiased sample skewness of node degrees & Tail asymmetry \\
+\rowsepcompact
+Topological & $L_{\mathrm{LCC}}$ & Average shortest path length within the LCC & Restricted to giant component \\
+\rowsepcompact
+Topological & $D_{\mathrm{LCC}}$ & Diameter (maximum shortest path) within the LCC & Restricted to giant component \\
+\groupsep
+Spectral (4) & $\lambda_{2}(G)$ & Second-smallest eigenvalue of combinatorial Laplacian on $W_{\mathrm{sym}}$ \cite{fiedler1973algebraic} & $0$ if disconnected; Lanczos solver if $n>250$ \\
+\rowsepcompact
+Spectral & $\lambda_{2}(\mathrm{LCC})$ & Second-smallest Laplacian eigenvalue restricted to the LCC & Internal bottleneck cohesion \\
+\rowsepcompact
+Spectral & $\tilde{\lambda}_{2}$ & Smooth effective connectivity, $(\lvert V_{\mathrm{LCC}}\rvert/n)^{2}\lambda_{2}(\mathrm{LCC})$ & Eliminates zero-collapse under fragmentation \\
+\rowsepcompact
+Spectral & $\lambda_{\max}$ & Largest Laplacian eigenvalue & Spectral upper bound \\
+\groupsep
+Directional (2) & $I_{\mathrm{dir}}$ & Frobenius directional asymmetry, $\lVert W-W^{\top}\rVert_{F}/\lVert W+W^{\top}\rVert_{F}$ & Identically $0$ for undirected graphs \\
+\rowsepcompact
+Directional & $\rho_{\mathrm{self}}$ & Self-transition ratio, $\operatorname{tr}(W)/\sum\nolimits_{i,j}W_{ij}$ (prior to self-loop removal) & Identically $0$ for undirected graphs \\
+\groupsep
+Auxiliary & $D_{\mathrm{KL}}^{(\mathrm{dHVG})}$ & $D_{\mathrm{KL}}(P(k_{\mathrm{in}})\parallel P(k_{\mathrm{out}}))$ with Laplace smoothing $\varepsilon=10^{-12}$ \cite{lacasa2012irreversibility} & Excluded from matrix $D$; used solely in RQ3 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+
+\textbf{Topological descriptors (10).} Unweighted metrics summarize global connectivity ($N_{c}$, $s_{\mathrm{LCC}}$), triadic closure ($\bar{C}$), routing---including the global efficiency $E_{\mathrm{glob}}$ \cite{latora2001efficient}, which stays defined on disconnected graphs, together with path length $L_{\mathrm{LCC}}$ and diameter $D_{\mathrm{LCC}}$ inside the largest connected component---and degree-distribution geometry ($r_{k}$ \cite{newman2002assortative}, $\mathrm{CV}_{k}$, $H_{k}$ in nats, and $\gamma_{k}$) \cite{donges2012analytical, zou2019complex}.
+
+\textbf{Spectral descriptors (4).} Let $W\in\mathbb{R}_{\geq 0}^{n\times n}$ be the adjacency matrix (binary for undirected mappings, weighted transition counts for STN and OPN). The combinatorial Laplacian uses the symmetrized weights,
+\begin{equation}
+\label{eq:laplacian}\eqlabel{eq:2}
+W_{\mathrm{sym}}=\frac{1}{2}\left(W+W^{\top}\right), \qquad \mathcal{L}=\operatorname{diag}\left(W_{\mathrm{sym}}\mathbf{1}\right)-W_{\mathrm{sym}},
+\end{equation}
+with $W_{\mathrm{sym}}=A$ when the graph is undirected. Extremal eigenvalues use a dense symmetric solver for $n\le 250$ and a sparse Lanczos solver for $n>250$. Beside the Fiedler value $\lambda_{2}(G)$ \cite{fiedler1973algebraic}, which vanishes when $N_{c}>1$, its restriction $\lambda_{2}(\mathrm{LCC})$, and $\lambda_{\max}$, the smooth effective connectivity
+\begin{equation}
+\label{eq:lambda-eff}\eqlabel{eq:3}
+\tilde{\lambda}_{2}=\left(\frac{\lvert V_{\mathrm{LCC}}\rvert}{n}\right)^{2}\lambda_{2}(\mathrm{LCC})
+\end{equation}
+removes the abrupt zero that appears when noise cuts a single bridge.
+
+\textbf{Directional descriptors (2).} Before self-loop removal, temporal asymmetry and state persistence on directed transition graphs are
+\begin{equation}
+\label{eq:directional}\eqlabel{eq:4}
+I_{\mathrm{dir}}=\frac{\lVert W-W^{\top}\rVert_{F}}{\lVert W+W^{\top}\rVert_{F}}, \qquad \rho_{\mathrm{self}}=\frac{\operatorname{tr}(W)}{\sum_{i,j}W_{ij}}.
+\end{equation}
+Both vanish identically on undirected binary graphs.
+
+\textbf{Auxiliary Irreversibility Descriptor.} Exclusively within the surrogate audit (RQ3) and strictly excluded from the supervised feature matrix $D$, temporal irreversibility on dHVG is quantified by the Kullback--Leibler divergence between empirical in-degree and out-degree distributions \cite{lacasa2012irreversibility}:
+\begin{equation}
+\label{eq:dkl}\eqlabel{eq:5}
+D_{\mathrm{KL}}^{(\mathrm{dHVG})}=D_{\mathrm{KL}}\!\left(P(k_{\mathrm{in}})\,\Vert\, P(k_{\mathrm{out}})\right)=\sum_{k\in\mathcal{K}}\tilde{P}_{\mathrm{in}}(k)\,\ln\!\left(\frac{\tilde{P}_{\mathrm{in}}(k)}{\tilde{P}_{\mathrm{out}}(k)}\right),
+\end{equation}
+where $\mathcal{K}$ denotes the joint support of observed in- and out-degrees and $\tilde{P}_{\mathrm{in/out}}(k)=(P_{\mathrm{in/out}}(k)+\varepsilon)/\sum_{k'\in\mathcal{K}}(P_{\mathrm{in/out}}(k')+\varepsilon)$ applies Laplace smoothing with $\varepsilon=10^{-12}$ to prevent divergence on zero-probability bins.
+
+\textbf{Deterministic global matrix sanitization.} Concatenating the 16 descriptors across the eight base methods yields $8\times 16=128$ columns. Before supervised modeling, one deterministic filter---unsupervised, hence independent of the regime label $Y$ and of the cross-validation folds---discards every column that contains a non-finite entry ($\mathrm{NaN}$ or $\pm\infty$) or has empirical variance $\le 10^{-12}$ on the evaluation cell. The filter does \textbf{not} remove collinear columns, so the redundancy, partial-information, and Shapley protocols in Section~\ref{sec:protocols} see each family intact. On the primary cell it removes exactly \textbf{23 columns} (20 structurally constant descriptors, including $I_{\mathrm{dir}}$ and $\rho_{\mathrm{self}}$ on undirected graphs and invariant component counts on connected visibility graphs, plus three undefined assortativity columns in STN, OPN, and Correlation), leaving \textbf{105 active features}: \textbf{24 Visibility}, \textbf{26 Transition}, \textbf{28 Proximity}, and \textbf{27 Similarity}.

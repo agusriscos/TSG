@@ -11,16 +11,7 @@ build/
 venv/
 outputs/*
 !outputs/.gitkeep
-# Curated paper-writing bundle (figures/tables/notes); keep logs out.
-!outputs/paper_bundle/
-!outputs/paper_bundle/**
-outputs/paper_bundle/nohup.log
-outputs/paper_bundle/run_log.txt
-outputs/paper_bundle/*.log
-# Keep only PNG in the tracked bundle to limit repo size.
-outputs/paper_bundle/figures/*.pdf
-outputs/paper_bundle/figures/*.svg
-# N=1500 / SNR=20 dB curated slice (paper_bundle + meta only; reports stay local).
+# N=1500 / SNR=20 dB paper bundle (paper_bundle + meta only; reports stay local).
 !outputs/n1500_snr20_bundle/
 outputs/n1500_snr20_bundle/*
 !outputs/n1500_snr20_bundle/README.md

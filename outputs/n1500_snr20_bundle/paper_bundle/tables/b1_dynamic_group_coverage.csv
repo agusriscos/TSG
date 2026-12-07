@@ -1,0 +1,5 @@
+group,n_samples
+stochastic,100
+chaotic_flows,40
+discrete_maps,60
+structured_other,40

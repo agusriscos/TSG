@@ -1,0 +1,47 @@
+\begin{table}[pos=htbp]
+\centering
+\parbox{\tblwidth}{\rightskip=0pt\sffamily\small\textbf{\color{scolor}Table~S5 (continued)}\par\vskip2pt}
+\vspace{0.35em}
+{\scriptsize
+\renewcommand{\arraystretch}{0.96}%
+\setlength{\tabcolsep}{2.5pt}%
+\newcommand{\siicell}[3]{\makecell[c]{$#1$\\$[#2,\,#3]$}}%
+{\raggedright\textit{Panel B (paired OOF): $\mathrm{SII}_{ij}$ with stratified trajectory bootstrap intervals ($B=1000$, $\mathrm{SNR}=20\,\mathrm{dB}$)}\par}
+\vspace{0.2em}
+{\raggedright\textit{$N=1500$. The same out-of-fold indices are redrawn inside each of the 12 regimes and reused across all 16 coalitions.}\par}
+\vspace{0.12em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c@{}}
+\toprule
+& \multicolumn{2}{c}{Macro-F1} & \multicolumn{2}{c}{\mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Family pair & RF & LR & RF & LR \\
+\midrule
+Visibility--Proximity & \siicell{-0.308}{-0.325}{-0.288} & \siicell{-0.315}{-0.345}{-0.286} & \siicell{-0.746}{-0.798}{-0.709} & \siicell{-0.724}{-0.772}{-0.683} \\
+Visibility--Transition & \siicell{-0.295}{-0.319}{-0.268} & \siicell{-0.240}{-0.258}{-0.217} & \siicell{-0.652}{-0.715}{-0.551} & \siicell{-0.616}{-0.641}{-0.585} \\
+Visibility--Similarity & \siicell{-0.291}{-0.311}{-0.266} & \siicell{-0.309}{-0.333}{-0.282} & \siicell{-0.752}{-0.807}{-0.711} & \siicell{-0.708}{-0.743}{-0.664} \\
+Proximity--Transition & \siicell{-0.266}{-0.284}{-0.244} & \siicell{-0.205}{-0.228}{-0.180} & \siicell{-0.626}{-0.695}{-0.515} & \siicell{-0.594}{-0.618}{-0.570} \\
+Proximity--Similarity & \siicell{-0.283}{-0.306}{-0.260} & \siicell{-0.287}{-0.314}{-0.257} & \siicell{-0.696}{-0.751}{-0.656} & \siicell{-0.683}{-0.726}{-0.632} \\
+Transition--Similarity & \siicell{-0.262}{-0.280}{-0.244} & \siicell{-0.257}{-0.278}{-0.235} & \siicell{-0.616}{-0.678}{-0.511} & \siicell{-0.622}{-0.641}{-0.603} \\
+\bottomrule
+\end{tabular*}
+\vspace{0.35em}
+{\raggedright\textit{$N=500$}\par}
+\vspace{0.12em}
+\noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c@{}}
+\toprule
+& \multicolumn{2}{c}{Macro-F1} & \multicolumn{2}{c}{\mbox{$-\mathrm{LogLoss}_{\mathrm{OOF}}$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Family pair & RF & LR & RF & LR \\
+\midrule
+Visibility--Proximity & \siicell{-0.282}{-0.312}{-0.250} & \siicell{-0.301}{-0.335}{-0.265} & \siicell{-0.676}{-0.704}{-0.647} & \siicell{-0.644}{-0.698}{-0.594} \\
+Visibility--Transition & \siicell{-0.281}{-0.304}{-0.256} & \siicell{-0.221}{-0.246}{-0.194} & \siicell{-0.667}{-0.689}{-0.640} & \siicell{-0.611}{-0.641}{-0.578} \\
+Visibility--Similarity & \siicell{-0.214}{-0.239}{-0.190} & \siicell{-0.244}{-0.279}{-0.211} & \siicell{-0.586}{-0.613}{-0.561} & \siicell{-0.601}{-0.647}{-0.558} \\
+Proximity--Transition & \siicell{-0.307}{-0.333}{-0.282} & \siicell{-0.257}{-0.282}{-0.230} & \siicell{-0.681}{-0.710}{-0.649} & \siicell{-0.635}{-0.672}{-0.593} \\
+Proximity--Similarity & \siicell{-0.191}{-0.217}{-0.164} & \siicell{-0.217}{-0.246}{-0.181} & \siicell{-0.505}{-0.529}{-0.479} & \siicell{-0.534}{-0.591}{-0.471} \\
+Transition--Similarity & \siicell{-0.193}{-0.215}{-0.168} & \siicell{-0.212}{-0.237}{-0.184} & \siicell{-0.526}{-0.549}{-0.502} & \siicell{-0.548}{-0.581}{-0.512} \\
+\bottomrule
+\end{tabular*}
+}
+\par\smallskip
+{\raggedright\footnotesize The point is the pairwise interaction of the pooled out-of-fold characteristic. All 48 intervals lie strictly below zero and are narrower than the independent parametric intervals earlier in Panel~B. Macro-F1 points differ from those parametric estimates by less than $0.0053$ because this point pools the out-of-fold predictions and the published point averages the five folds. $-\mathrm{LogLoss}_{\mathrm{OOF}}$ points match the published estimates to $10^{-10}$.\par}
+\end{table}
