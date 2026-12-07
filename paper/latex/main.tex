@@ -66,10 +66,10 @@
 \begin{document}
 \let\WriteBookmarks\relax
 
-\shorttitle{Structural limits of time-series networks}
+\shorttitle{Operational limits of canonical time-series graph descriptors}
 \shortauthors{[TODO: First Author et al.]}
 
-\title[mode=title]{Decoupled Noise Failure, Informational Complementarity, and Structural Limits of Time-Series Networks}
+\title[mode=title]{Decoupled Noise Failure, Informational Complementarity, and Operational Limits of Canonical Time-Series Graph Descriptors}
 
 \author[1]{[TODO: First Author]}
 \cormark[1]
@@ -93,16 +93,15 @@
 \cortext[1]{Corresponding author}
 
 \begin{abstract}
-Mapping univariate time series onto complex networks characterizes dynamical regimes, yet cross-family complementarity and noise-induced failure remain poorly understood. We analyze direct graph-based time-series diagnostics across twelve desaturated synthetic regimes (stochastic, quasiperiodic, continuous chaotic, discrete chaotic, and nonstationary) and five critical frontiers. Four canonical graph families (Visibility, Proximity, Transition, and Similarity; eight base methods plus directed horizontal visibility graphs) are evaluated with sixteen topological, spectral, and directional descriptors under complementary surrogates, controlled perturbations, and length-versus-noise phase maps. Matched-cardinality controls reject eigensolver failure and separate three mechanisms: visibility spectra decay faster than local topology, weighted transition spectra outlast a saturated unweighted skeleton, and thresholded graphs lose topology and spectrum together, with correlation graphs starved once the noise-limited correlation falls below the fixed threshold, while nearest-neighbor graphs reconnect. Every family carries unique information in pairwise comparisons and against the leading principal component of the other three ($0.526$--$0.596$ bits). On the uncompressed $27$-state rest ($I=2.530$ bits) only Proximity ($0.372$), Similarity ($0.332$), and Visibility ($0.079$) clear a Holm-adjusted $p_{\mathrm{holm}}=0.040$; Transition ($0.013$ bits, null $0.0085$, $p_{\mathrm{holm}}=0.178$) does not. Synergy fractions of $46\%$--$90\%$ in nonstationary pairs at $n=40$ fail a label-permutation null. Negative Shapley interactions, with every paired out-of-fold interval strictly negative, expose substitutability across a more than $435$-fold runtime spread, so Visibility plus Similarity and Transition plus Similarity dominate the Pareto frontier. At $20\,\mathrm{dB}$, single-step directed visibility detects discrete maps rather than finely sampled flows: the Lorenz null is noise masking, and the R\"ossler null is oversampling. Under pure decimation to $N/2$, no method remains out-of-distribution invariant, so Segment's apparent stability under decimation with interpolation is an interpolation artifact. Fusion reaches a Macro-F1 near $0.93$ at $20\,\mathrm{dB}$ and yields controlled design rules for network diagnostics.
+Canonical time-series-to-graph (TS2G) mappings are widely deployed with fixed defaults to characterize nonlinear dynamics, yet their noise failure modes, cross-family complementarity, and operational limits remain poorly resolved. We audit four canonical TS2G families (Visibility, Proximity, Transition, and Similarity; eight base mappings plus directed horizontal visibility graphs) through sixteen topological, spectral, and directional descriptors across twelve desaturated synthetic regimes and five critical frontiers. Length-versus-noise phase maps and matched-cardinality controls exclude eigensolver instability and separate three decoupled mechanisms: visibility extreme eigenvalues decay faster than local topology, weighted transition spectra outlast a saturated unweighted skeleton, and thresholded graphs lose topology and spectrum together---correlation networks starve below their fixed threshold, whereas $k$-nearest-neighbor graphs reconnect. Information-theoretic and Shapley analyses expose a structural tension: Proximity, Similarity, and Visibility retain unique information even against uncompressed complementary families, yet uniformly negative Shapley interactions (including off-ceiling controls) reflect operational substitutability. Across a $>435$-fold runtime spread dominated by descriptor extraction on $n=1500$ graphs ($98.5\%$ Visibility, $93.0\%$ Proximity), Visibility $+$ Similarity and Transition $+$ Similarity define the cost--accuracy Pareto frontier. Surrogate testing shows that high accuracy does not ensure temporal or nonlinear sensitivity, and separates two $20\,\mathrm{dB}$ directed-visibility nulls on continuous flows: noise masking on Lorenz versus oversampling on R\"ossler (resolved for $\tau\ge 20$). Finally, perturbation invariance is algorithm-bound rather than family-wide, and no method remains out-of-distribution invariant under pure decimation to $N/2$. Fusion reaches $\mathrm{Macro\text{-}F1}\approx 0.93$ at $20\,\mathrm{dB}$, distilling regime-conditional design rules for canonical TS2G workflows.
 \end{abstract}
-% Abstract word count: 280 whitespace tokens.
 
 \begin{highlights}
-\item Noise decouples visibility spectral decay from thresholded algebraic disconnection.
-\item Families carry unique information, yet compact pairs dominate the Pareto frontier.
-\item High supervised accuracy does not ensure genuine temporal or nonlinear sensitivity.
-\item At 20 dB, single-step directed visibility detects discrete maps, not flows.
-\item Perturbation invariance depends on specific algorithms, not coarse graph families.
+\item Noise decouples visibility spectral decay from transition and threshold failure.
+\item Feature uniqueness coexists with operational substitutability on Pareto fronts.
+\item High supervised accuracy does not imply genuine temporal or nonlinear sensitivity.
+\item At 20 dB, dHVG misses Lorenz via noise masking and R\"ossler via oversampling.
+\item Perturbation invariance is algorithm-bound, and no method resists pure decimation.
 \end{highlights}
 
 \begin{keywords}
