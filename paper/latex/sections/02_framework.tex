@@ -91,6 +91,8 @@ A_{ij}^{(\mathrm{dHVG})}=A_{ij}^{(\mathrm{HVG})}\cdot\mathbb{I}(t_{i}<t_{j}),
 \end{equation}
 where $\mathbb{I}(\cdot)$ denotes the indicator function.
 
+Across all 12 regimes, every parametric mapping is evaluated under fixed canonical literature defaults rather than per-regime hyperparameter tuning---specifically $m=3$, $\tau=1$, and $w=5$ for Proximity, $M=10$ for STN and $m=4$, $\tau=1$ for OPN, and $L=20$, $\theta_{c}=0.75$ for Similarity (Table~\ref{tab:taxonomy}). This fixed-default protocol audits the actual out-of-the-box behavior of automated multi-family TS2G pipelines without introducing per-regime overfitting. To isolate the specific impact of continuous-flow oversampling at $\tau=1$, RQ3 pairs this baseline with a dedicated sampling-stride control arm sweeping $\tau$ up to the first minimum of average mutual information, $\tau_{\mathrm{AMI}}$ (Section~\ref{sec:rq3}, Table~S11).
+
 \begin{table}[pos=tbp]
 \centering
 \caption{Taxonomy, graph representations, effective hyperparameters, and asymptotic complexities of the TS2G methods.}
@@ -201,7 +203,7 @@ I_{\mathrm{dir}}=\frac{\lVert W-W^{\top}\rVert_{F}}{\lVert W+W^{\top}\rVert_{F}}
 \end{equation}
 Both vanish identically on undirected binary graphs.
 
-\textbf{Auxiliary Irreversibility Descriptor.} Exclusively within the surrogate audit (RQ3) and strictly excluded from the supervised feature matrix $D$, temporal irreversibility on dHVG is quantified by the Kullback--Leibler divergence between empirical in-degree and out-degree distributions \cite{lacasa2012irreversibility}:
+\textbf{Auxiliary Irreversibility Descriptor.} Because every dHVG edge points strictly forward in time ($t_{i}<t_{j}$; Eq.~\eqref{eq:dhvg}), $A^{(\mathrm{dHVG})}$ is strictly upper triangular and fixes $I_{\mathrm{dir}}\equiv 1$ by definition regardless of reversibility, so temporal irreversibility in RQ3 (strictly excluded from the supervised feature matrix $D$) is quantified instead by the Kullback--Leibler divergence between empirical in-degree and out-degree distributions \cite{lacasa2012irreversibility}:
 \begin{equation}
 \label{eq:dkl}\eqlabel{eq:5}
 D_{\mathrm{KL}}^{(\mathrm{dHVG})}=D_{\mathrm{KL}}\!\left(P(k_{\mathrm{in}})\,\Vert\, P(k_{\mathrm{out}})\right)=\sum_{k\in\mathcal{K}}\tilde{P}_{\mathrm{in}}(k)\,\ln\!\left(\frac{\tilde{P}_{\mathrm{in}}(k)}{\tilde{P}_{\mathrm{out}}(k)}\right),
